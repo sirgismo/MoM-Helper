@@ -1,0 +1,184 @@
+adepts-talon|Adept's Talon
+admirals-cutlass|Admiral's Cutlass
+aether-echoes|Aether Echoes
+aggrons-lucky-tibia|Aggron's Lucky Tibia
+arcane-bolt|Staff of the Scion
+arctic-coat|Arctic Coat
+attunement-core|Attunement Core
+autocannon|Autocannon
+aviators-radio|Aviator's Radio
+bandits-net|Bandit's Net
+barbed-plate|Barbed Plate
+bear-scouts-sash|Bear Scout's Sash
+behemoths-sinew|Behemoth's Sinew
+berserkers-blood|Nothl Spear
+berserkers-kit|Berserker's Kit
+blade-dance|Yurnero's Katana
+bladed-fletchettes|Bladed Fletchettes
+blastfire-wraith|Blastfire Wraith
+bloated-bilesac|Bloated Bilesac
+bloody-stew|Bloody Stew
+bombastic-ordnance|Bombastic Ordnance
+bone-guard|Skeletal Grimoire
+boomstick|Boomstick
+bottomless-gullet|Bottomless Gullet
+brightest-core|Brightest Core
+bristleback|Rigwarl's Backplate
+bronze-legion-emblem|Bronze Legion Emblem
+captains-wheel|Captain's Wheel
+caustic-finale|King's Pincer
+celestial-saddle|Celestial Saddle
+chaotic-sacrifice|Chaotic Sacrifice
+chilling-cane|Chilling Cane
+claddish-cutlass|Claddish Cutlass
+clasureme-cloak|Claszureme Cloak
+cluster-charge|Cluster Charge
+colosseum|Colosseum
+commanders-warhorn|Commander's Warhorn
+conifer-caltrops|Conifer Caltrops
+counter-helix|Axe (souvenir, grants Counter Helix)
+curiosity|Grand Magus Staff
+curse-whistle|Curse Whistle
+damathryx-belt|Damathryx' Belt
+dancing-dragon|Dragon Wings
+dark-rift-scythe|Aziyog Scythe
+deadeye-flintlocks|Deadeye Flintlocks
+death-ward|Voodoo Staff
+deploy-turrets|Keen Beacon
+dezun-charm|Dezun Charm
+dimensional-blade|Dimensional Blade
+dirty-claws|Dirty Claws
+double-bubble|Double Bubble
+dragon-shells|Dragon Shells
+drum-magazine|Drum Magazine
+eldwurms-heart|Slyrak's Heart
+emberfall-gauntlets|Gaster's Focusing Lens
+engorgers-orb|Engorger's Orb
+executioners-whetstone|Executioner's Whetstone
+false-prophets-manuscripts|False Prophet's Manuscripts
+fatal-bonds|Ultimyr Hellchains
+fatespinners-threads|Fatespinner's Threads
+fertile-wraps|Fertile Wraps
+fire-remnant|Xin's Flame
+flak-bombs|Flak Bombs
+flux-repulsor|Flux Capacitor
+frenzied-whistle|Frenzied Whistle
+frogling-flippers|Frogling Flippers
+froglings|Frogling Bell
+frostbite-skull|Frostburn Skull
+frostbound-compass|Sadron's Fourfold Splinter
+frosty-locket|Frosty Locket
+gatling-core|Gatling Core
+gleaming-hammer|Gleaming Hammer
+goblins-greed|Razzil's Midas Tonic
+gorgons-gem|Gorgon's Gem
+gravediggers-cloak|Gravedigger's Cloak
+gummy-vitamin|Gummy Vitamin
+healing-hammer|Paragon's Hammer
+healing-ward|Calming Mask
+heavy-dice|Heavy Dice
+hexbloom-orchid|Hexbloom Orchid
+holy-persuasion|Aiushtha's Pendant
+hypnotic-salts|Hypnotic Salts
+imperators-regalia|Imperator's Regalia
+ishkafels-kaleidoscope|Ishkafel's Kaleidoscope
+jaw-of-the-vile|Jaw of the Vile
+juxtapose|Azwraith's Spear
+kazurai-katana|Flightless Tachi
+kraken-shell|Fishing Pole
+kraws-old-faithful|Kraw's Old Faithful
+legion-standard|Legion Standard
+lifeline-chain|Lifeline Chain
+lightning-hands|Olympian Gauntlets
+mark|Shodo Tanto
+medic-spring|Medic Spring
+meteoric-lodestone|Tarak's Triune Orb
+miasma-fang|Miasma Fang
+miniature-igloo|Miniature Igloo
+moon-glaive|Nightsilver Glaive
+moonlit-fletching|Moonlit Fletching
+moonstrider-saddle|Moonstrider Saddle
+napalm-array|Napalm Array
+nesting-urn|Nesting Urn
+nishai-totem|Nishai Totem
+nothl-sigil|Nothl Sigil
+old-pebble|Old Pebble
+overload|Lightning General's Hat
+oyo-malt-draught|Oyo Malt Draught
+planeshifting-gauntlets|Planeshifting Gauntlets
+pocket-mirror|Pocket Mirror
+porters-gauntlets|Porter's Gauntlets
+prayer-beads|Prayer Beads
+proximity-mine|Explosive Boots
+pulsar-explosion|Pulsar Explosion
+purification|Circlet of the Omniscience
+pyrebrand|Pyrebrand
+pyromancers-flint|Flameweaver's Spark
+quantum-knuckles|Quantum Knuckles
+rage-band|Rage Band
+raging-rotor|Raging Rotor
+rampage-paws|Rampage Paws
+red-mist-war-drum|Bloody Banner
+resonant-uchigatana|Resonant Uchigatana
+resounding-gong|Buluphont's Aureal Halo
+restless-round|Restless Round
+revenant-charm|Revenant Charm
+reverberating-gloves|Reverberating Gloves
+rift-aid-kit|Rift Aid Kit
+rocket-rig|Rocket Rig
+royal-escort-sash|Royal Escort Sash
+runic-infusion|Rune Cache
+sanctified-shroud|Sanctified Shroud
+sawed-off-barrel|Sawed-off Barrel
+scattering-prism|Scattering Prism
+sea-legs|Sea Legs
+seed-repeater|Seed Repeater
+serpent-locket|Serpent Locket
+shadow-wave|Shadow Priest's Chasuble
+shadowhawks-charm|Shadowhawk's Charm
+sharp-shredders|Sharp Shredders
+shopkeepers-favor|Shopkeeper's Favor
+shukuchi|Loomkeeper's Chausses
+side-gunner|Side Gunner
+smoldering-soul|Smoldering Soul
+solar-battery|Solar Battery
+solar-mirror|Sol Apex Mirror
+spare-coil|Spare Coil
+spectral-prowlers|Spectral Prowlers
+spiteblood-gland|Spiteblood Gland
+splintered-bolt|Splintered Bolt
+spread-shooter|Spread Shooter
+springstep-boots|Springstep Boots
+squirrel-scope|Squirrel Scope
+starcallers-sight|Starcaller's Sight
+stomping-metronome|Stomping Metronome
+stonehall-gauntlet|Stonehall Gauntlet
+stormcrafters-armor|Stormcrafter's Armor
+strygwyrs-tooth|Strygwyr's Tooth
+sugarsnaps|Sugarsnaps
+sun-beam|Bright Feather
+sunbreeze-twine|Sunbreeze Twine
+sunburst-quiver|Sunburst Quiver
+sunward-armor|Sunward Armor
+supernova|Phoenix Ash
+swan-song-score|Swan Song Score
+tag-team|Snowball from Cobalt
+tailwind|Zaru'Kina Cape
+tempest-wraps|Tempest Wraps
+tether|Fundamental Threads
+tiny-boat|Tiny Boat
+total-rebuke|Total Rebuke
+training-scope|Training Scope
+trample-hooves|Trample Claws
+trick-hatchets|Trick Hatchets
+unicycle|Unicycle
+veil-of-avernus|Veil of Avernus
+veilwalkers-shroud|Veilwalker's Shroud
+warped-saw|Warped Saw
+wheel-of-fortune|Wheel of Fortune
+whirling-death|Rizzrak's Saw
+whirlwind-rig|Whirlwind Rig
+wild-raptors|Slom Whistle
+wingmans-badge|Wingman's Badge
+wisp-spirits|Ball of Light
+wizards-staff|Wizard's Staff

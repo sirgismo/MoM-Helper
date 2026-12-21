@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midway of Madness souvenir helper</title>
+<meta name="theme-color" content="#0d0914">
+<meta name="description" content="Grey out the souvenirs you are missing in Dota 2's Midway of Madness and see which heroes can be offered the most of them.">
+<style>
+/*__FONTS__*/
+  :root {
+    color-scheme: dark;
+    /* the fair at night */
+    --night: #0d0914;
+    --tent: #191225;
+    --raised: #221933;
+    --ink: #f4e9d2;
+    --fog: #b3a8c2;
+    --dim: #9a8fab;
+    --gold: #f2b84b;
+    --ember: #e2553a;
+    --ember-text: #ff8a66;
+    --line: rgba(244, 233, 210, 0.10);
+    --line-2: rgba(244, 233, 210, 0.20);
+    --wash: rgba(244, 233, 210, 0.05);
+    /* chart colours: checked for colour-blind separation on --tent */
+    --s-excl: #3f93f0;
+    --s-main: #ea6a2c;
+    --s-flex: #12ab8c;
+    --namecol: 212px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --display: 'Rozha One', Georgia, 'Times New Roman', serif;
+    --label: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+    --text: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--night); }
+  body {
+    margin: 0; min-height: 100vh;
+    color: var(--ink);
+    font: 400 16px/1.5 var(--text);
+    background:
+      radial-gradient(1100px 540px at 10% -6%, rgba(242, 184, 75, 0.17), transparent 62%),
+      radial-gradient(900px 620px at 98% 2%, rgba(226, 85, 58, 0.11), transparent 60%),
+      radial-gradient(1300px 900px at 50% 118%, rgba(94, 56, 150, 0.34), transparent 62%),
+      var(--night);
+  }
+  /* film grain over everything, so the flat colours feel printed */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  button, input { font: inherit; color: inherit; }
+  button { touch-action: manipulation; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* the striped valance along the top of the booth */
+  .awning {
+    position: relative; z-index: 1; height: 16px; opacity: 0.95;
+    background: repeating-linear-gradient(90deg, #c8452f 0 28px, #efe2c4 28px 56px);
+    -webkit-mask: radial-gradient(circle at 14px 0, #000 13.5px, transparent 14px) 0 0 / 28px 16px repeat-x;
+            mask: radial-gradient(circle at 14px 0, #000 13.5px, transparent 14px) 0 0 / 28px 16px repeat-x;
+  }
+  main { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 40px 24px 64px; }
+
+  /* ---------- header ---------- */
+  .top { display: grid; gap: 28px; align-items: end; }
+  @media (min-width: 1080px) { .top { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 40px; } }
+  .eyebrow {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
+    font: 600 13px/1 var(--label); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold);
+  }
+  .eyebrow i { width: 6px; height: 6px; background: var(--ember); transform: rotate(45deg); }
+  h1 {
+    margin: 0; font: 400 clamp(52px, 8.4vw, 104px)/0.92 var(--display); letter-spacing: -0.012em;
+    text-shadow: 0.034em 0.034em 0 var(--ember);
+  }
+  h1 span { display: block; }
+  .sub { margin: 20px 0 0; max-width: 46ch; font-size: 17px; color: var(--fog); }
+
+  /* ---------- the ticket: who to play next ---------- */
+  .ticketwrap { filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.6)); }
+  .ticket {
+    --stub: 136px; --notch: 13px;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); min-height: 214px;
+    border-radius: 18px; color: var(--ink);
+    background:
+      radial-gradient(420px 200px at 0% 0%, rgba(242, 184, 75, 0.13), transparent 70%),
+      linear-gradient(180deg, #2c2140, #1f172e);
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000);
+    -webkit-mask-composite: source-in;
+            mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000);
+            mask-composite: intersect;
+  }
+  .bulbs {
+    position: absolute; left: 20px; right: calc(var(--stub) + 22px); height: 6px;
+    background: radial-gradient(circle, var(--gold) 0 2px, transparent 2.7px) 0 0 / 15px 6px repeat-x;
+    filter: drop-shadow(0 0 4px rgba(242, 184, 75, 0.85)); opacity: 0.9;
+  }
+  .bulbs.b1 { top: 11px; }
+  .bulbs.b2 { bottom: 11px; }
+  .tk-main { padding: 32px 22px 30px 26px; min-width: 0; }
+  .tk-eyebrow { margin: 0 0 10px; font: 600 13px/1 var(--label); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+  .tk-hero { --side: 90px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; container-type: inline-size; }
+  .tk-pic { width: 76px; height: 43px; border-radius: 8px; object-fit: cover; box-shadow: 0 0 0 1px var(--line-2), 0 8px 16px -8px #000; }
+  .tk-name { margin: 0; min-width: 0; font: 400 34px/1 var(--display); text-wrap: balance; overflow-wrap: break-word; }
+  .tk-hero .tk-name { font-size: clamp(22px, calc((100cqw - var(--side)) / (var(--chars, 11) * 0.62)), 46px); }
+  .tk-name.small { font-size: clamp(26px, 2.6vw, 34px); }
+  .tk-why { margin: 12px 0 0; font-size: 15px; line-height: 1.4; color: var(--fog); max-width: 44ch; }
+  .tk-items { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .tk-items li { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); background: #120c1c; }
+  .tk-items img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tk-items .more { display: grid; place-items: center; font: 600 13px var(--label); letter-spacing: 0.04em; color: var(--fog); background: rgba(0, 0, 0, 0.3); }
+  .tk-stub {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 18px 8px; text-align: center;
+    border-left: 2px dashed rgba(244, 233, 210, 0.24);
+  }
+  .tk-num { font: 400 76px/0.9 var(--display); color: var(--gold); font-variant-numeric: lining-nums; }
+  .tk-num.ghostnum { color: transparent; -webkit-text-stroke: 1.5px rgba(242, 184, 75, 0.7); }
+  .tk-unit { font: 600 13px/1.1 var(--label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); }
+  .tk-mode { font: 600 11.5px/1.1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+  /* a new pick: the sign lights flash and the words slide in */
+  .ticket.call .bulbs { animation: chase 0.28s steps(2, jump-none) 5; }
+  .ticket.call .bulbs.b2 { animation-delay: 0.14s; }
+  .ticket.call .tk-main > * { animation: slidein 0.36s var(--ease) both; }
+  .ticket.call .tk-main > :nth-child(2) { animation-delay: 0.04s; }
+  .ticket.call .tk-main > :nth-child(3) { animation-delay: 0.08s; }
+  .ticket.call .tk-main > :nth-child(4) { animation-delay: 0.12s; }
+  .ticket.call .tk-num { animation: stamp 0.36s var(--ease) both; }
+
+  /* ---------- panels ---------- */
+  .layout { display: grid; gap: 28px; margin-top: 44px; }
+  @media (min-width: 1080px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; } }
+  .col { display: grid; gap: 28px; min-width: 0; }
+  .panel {
+    position: relative; min-width: 0; padding: 24px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), var(--tent);
+    border: 1px solid var(--line);
+    box-shadow: 0 34px 60px -44px #000, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .shead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .no { font: 400 26px/1 var(--display); color: transparent; -webkit-text-stroke: 1px var(--gold); }
+  h2 { margin: 0; font: 400 26px/1.1 var(--display); letter-spacing: 0.004em; }
+  .count { margin: 0 0 0 auto; font: 600 13px/1 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--fog); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .say { display: flex; align-items: flex-end; min-height: 44px; margin: 0 0 12px; }
+  .say.one { min-height: 22px; }
+  .say.tall { min-height: 66px; }
+  .hint { margin: 0; font-size: 14px; color: var(--dim); }
+  .status { margin: 0; font-size: 14px; color: var(--fog); }
+  .status:empty { display: none; }
+  .hint:has(+ .status:not(:empty)) { display: none; }
+  .status[data-kind="bad"] { color: var(--ember-text); font-weight: 600; }
+  .status button { margin-left: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- buttons and fields ---------- */
+  .solid {
+    display: inline-flex; align-items: center; cursor: pointer;
+    padding: 11px 20px; border: 0; border-radius: 999px;
+    font: 600 15px/1.2 var(--text); color: #1a1024; background: var(--gold);
+    box-shadow: 0 10px 24px -10px rgba(242, 184, 75, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), filter 0.16s;
+  }
+  .solid:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 14px 28px -10px rgba(242, 184, 75, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+  .solid:active { transform: scale(0.97); }
+  .solid:disabled { cursor: progress; filter: saturate(0.7) brightness(0.9); transform: none; }
+  .solid:disabled::before {
+    content: ""; width: 14px; height: 14px; margin-right: 9px; border-radius: 50%;
+    border: 2px solid rgba(26, 16, 36, 0.3); border-top-color: #1a1024; animation: spin 0.7s linear infinite;
+  }
+  .ghost {
+    cursor: pointer; padding: 9px 15px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: var(--fog);
+    background: transparent; border: 1px solid var(--line-2);
+    transition: color 0.16s, border-color 0.16s, background-color 0.16s, transform 0.16s var(--ease);
+  }
+  .ghost:hover { color: var(--ink); border-color: rgba(242, 184, 75, 0.6); background: var(--wash); }
+  .ghost:active { transform: scale(0.97); }
+  .shot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 10px; }
+  .shot span { font-size: 14px; color: var(--dim); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tools input {
+    flex: 1 1 200px; min-width: 0; padding: 9px 16px; border-radius: 999px;
+    font-size: 16px; color: var(--ink); background: rgba(0, 0, 0, 0.32); border: 1px solid var(--line-2);
+    transition: border-color 0.16s, background-color 0.16s;
+  }
+  .tools input::placeholder { color: var(--dim); }
+  .tools input:focus { border-color: rgba(242, 184, 75, 0.7); background: rgba(0, 0, 0, 0.45); }
+
+  .how { margin: 0 0 18px; }
+  .how summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 14px; color: var(--fog); border-radius: 6px; }
+  .how summary::-webkit-details-marker { display: none; }
+  .how summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 0.18s var(--ease); }
+  .how[open] summary::before { transform: rotate(45deg); }
+  .how summary:hover { color: var(--ink); }
+  .howin {
+    display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 18px; align-items: start;
+    margin-top: 12px; padding: 16px; border-radius: 14px; font-size: 15px;
+    background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line);
+  }
+  .how[open] .howin { animation: slidein 0.28s var(--ease) both; }
+  .sample { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--line-2); }
+  .howin ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+  .howin ol b { color: var(--gold); font-weight: 600; }
+  .howin p { margin: 12px 0 0; font-size: 14px; color: var(--dim); }
+
+  /* ---------- 01 the collection ---------- */
+  .gridwrap { position: relative; overflow: hidden; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 9px; transition: opacity 0.2s; }
+  .sv {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: #120c1c;
+    box-shadow: 0 0 0 1px rgba(244, 233, 210, 0.2), 0 8px 12px -8px #000;
+    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .sv img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; transition: filter 0.2s ease; }
+  .sv:hover { z-index: 2; transform: translateY(-2px) scale(1.07); box-shadow: 0 0 0 2px var(--gold), 0 12px 18px -8px #000; }
+  .sv:active { transform: scale(0.94); }
+  .sv[aria-pressed="true"] { box-shadow: 0 0 0 1px rgba(244, 233, 210, 0.1); }
+  .sv[aria-pressed="true"] img { filter: grayscale(1) brightness(0.6) contrast(0.92); }
+  .sv[aria-pressed="true"]:hover { box-shadow: 0 0 0 2px var(--gold), 0 12px 18px -8px #000; }
+  .sv[aria-pressed="true"]:hover img { filter: grayscale(1) brightness(0.85); }
+  .sv[hidden] { display: none; }
+  .sv.check { box-shadow: 0 0 0 2px var(--ember-text), 0 0 0 5px rgba(255, 138, 102, 0.25); }
+  /* the icon that just moved gets a ring, so the eye can follow it */
+  .sv.landed::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--gold); pointer-events: none; animation: ring 0.6s ease-out both; }
+  .grid.wave .sv { animation: pop 0.34s var(--ease) both; animation-delay: calc(var(--i, 0) * 2.2ms); }
+  .nomatch { grid-column: 1 / -1; margin: 6px 0; color: var(--fog); font-size: 15px; }
+  /* reading a screenshot: a light sweeps down the wall */
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; will-change: transform; transform: translateY(-100%);
+    background: linear-gradient(180deg, transparent 0 55%, rgba(242, 184, 75, 0.08) 62%, rgba(242, 184, 75, 0.42) 97.5%, rgba(255, 246, 220, 1) 99.5%, transparent 100%);
+  }
+  .gridwrap.reading .scan { opacity: 1; animation: scan 1.05s linear infinite; }
+  .gridwrap.reading .grid { opacity: 0.5; }
+  .gridwrap.nope { animation: nope 0.34s var(--ease); }
+
+  /* ---------- 02 heroes done ---------- */
+  .heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; }
+  .hb {
+    position: relative; aspect-ratio: 92 / 52; padding: 0; overflow: hidden; cursor: pointer;
+    border: 0; border-radius: 9px; background: #120c1c; font-size: 12px; color: var(--fog);
+    box-shadow: 0 0 0 1px rgba(244, 233, 210, 0.2), 0 8px 12px -8px #000;
+    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .hb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter 0.2s ease, transform 0.3s var(--ease); }
+  .hb:hover { z-index: 2; transform: translateY(-2px); box-shadow: 0 0 0 2px var(--gold), 0 12px 18px -8px #000; }
+  .hb:hover img { transform: scale(1.06); }
+  .hb:active { transform: scale(0.96); }
+  .hb[aria-pressed="true"] img { filter: grayscale(1) brightness(0.38); }
+  /* a tick on the heroes that are done, so it does not rest on the grey alone */
+  .hb[aria-pressed="true"]::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 17px; margin: -12px 0 0 -5px;
+    border: solid var(--gold); border-width: 0 3px 3px 0; transform: rotate(45deg); animation: tick 0.24s var(--ease) both;
+  }
+
+  /* ---------- 03 ranking ---------- */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; }
+  .seg { display: inline-flex; padding: 4px; gap: 2px; background: rgba(0, 0, 0, 0.32); border: 1px solid var(--line); border-radius: 999px; }
+  .seg button { cursor: pointer; padding: 8px 15px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--fog); background: transparent; transition: color 0.16s, background-color 0.2s; }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-checked="true"] { color: #1a1024; background: var(--ink); }
+  .controls .ghost { margin-left: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; color: var(--fog); }
+  .legend li { display: inline-flex; align-items: center; gap: 8px; transition: opacity 0.2s; }
+  .legend li.off { opacity: 0.62; }
+  [data-k="excl"] { --c: var(--s-excl); }
+  [data-k="main"] { --c: var(--s-main); }
+  [data-k="flex"] { --c: var(--s-flex); }
+  .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; display: inline-block; background: var(--c); }
+  .card { border-radius: 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); padding: 4px 0; overflow: hidden; }
+  .empty { margin: 0; padding: 26px 20px; color: var(--fog); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .hero + .hero { border-top: 1px solid var(--line); }
+  .row {
+    display: grid; grid-template-columns: 26px var(--namecol) minmax(0, 1fr) 18px; align-items: center; gap: 12px;
+    width: 100%; min-height: 46px; padding: 4px 14px 4px 16px; text-align: left; cursor: pointer;
+    background: transparent; border: 0; transition: background-color 0.16s;
+  }
+  .row:hover { background: var(--wash); }
+  .rk { font: 400 16px/1 var(--display); color: var(--dim); font-variant-numeric: tabular-nums lining-nums; }
+  .hero.lead .rk { color: var(--gold); }
+  .name { display: flex; align-items: center; gap: 11px; min-width: 0; font-weight: 600; }
+  .name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hp { width: 46px; height: 26px; flex: none; border-radius: 5px; object-fit: cover; background: #120c1c; box-shadow: 0 0 0 1px var(--line-2); }
+  .track { display: flex; align-items: center; min-width: 0; padding-right: 44px; }
+  .segw { flex: 0 0 0%; height: 24px; display: flex; align-items: center; transition: flex-basis 0.4s var(--ease); }
+  .segw.gap { margin-left: 2px; }
+  .segw:not(.on) { display: none; }
+  .segw i { display: block; width: 100%; height: 14px; background: var(--c); }
+  .segw.end i { border-radius: 0 4px 4px 0; }
+  .val { flex: none; margin-left: 9px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .chev { width: 8px; height: 8px; justify-self: center; border-right: 1.5px solid var(--fog); border-bottom: 1.5px solid var(--fog); transform: rotate(-45deg); transition: transform 0.2s var(--ease); }
+  .row[aria-expanded="true"] .chev { transform: rotate(45deg); }
+  .detail { padding: 4px 16px 16px; animation: slidein 0.26s var(--ease) both; }
+  .detail dl { margin: 0; display: grid; gap: 10px; }
+  .grp { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; font-size: 14.5px; }
+  .grp dt { display: flex; align-items: center; gap: 8px; color: var(--fog); min-height: 30px; }
+  .grp dt b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .grp dd { margin: 0; }
+  .grp.muted dd, .grp.muted dt b { color: var(--dim); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
+  .items li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; min-height: 30px; }
+  .items li > div { min-width: 0; }
+  .items a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--line-2); transition: border-color 0.16s, color 0.16s; }
+  .items a:hover { color: var(--gold); border-color: var(--gold); }
+  .items p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--fog); }
+  .grp.muted .items a { color: var(--dim); }
+  .grp.muted .items p { color: var(--dim); }
+  .ic { width: 30px; height: 30px; flex: none; border-radius: 50%; object-fit: cover; background: #120c1c; box-shadow: 0 0 0 1px var(--line-2); }
+
+  /* ---------- 04 shop items and antiques ---------- */
+  .wide { margin-top: 28px; }
+  .shop { display: grid; gap: 24px; }
+  @media (min-width: 1080px) { .shop { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 32px; align-items: start; } }
+  .sub { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font: 600 13px/1 var(--label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .sub span { letter-spacing: 0.12em; color: var(--fog); font-variant-numeric: tabular-nums; }
+  .itemgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: 26px; }
+  .itemgrid:last-child { margin-bottom: 0; }
+  .it {
+    display: grid; align-content: start; justify-items: center; gap: 8px; min-height: 44px; padding: 11px 6px 10px; cursor: pointer;
+    border: 0; border-radius: 12px; background: rgba(0, 0, 0, 0.3); box-shadow: 0 0 0 1px var(--line);
+    font-size: 13px; line-height: 1.25; text-align: center; color: var(--fog);
+    transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), opacity 0.22s, color 0.16s, background-color 0.2s;
+  }
+  .it img { display: block; width: 66px; height: 48px; border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px var(--line-2); transition: filter 0.22s; }
+  .it:hover { transform: translateY(-2px); color: var(--ink); box-shadow: 0 0 0 2px var(--gold), 0 12px 18px -10px #000; }
+  .it:active { transform: scale(0.97); }
+  .it[aria-pressed="true"] { color: var(--ink); background: rgba(242, 184, 75, 0.12); box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px rgba(242, 184, 75, 0.18); }
+  /* not in the hero's own pool, but buildable as an ingredient of one of its antiques */
+  .it { position: relative; }
+  .it.part::after, .hb.pick.part::after {
+    content: "part"; position: absolute; top: 5px; right: 5px; padding: 2px 6px 1px; border-radius: 999px;
+    font: 600 11px/1.2 var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: #1a1024; background: var(--gold);
+  }
+  .hb.pick.part::after { top: 3px; right: 3px; }
+  .it.dim { opacity: 0.3; }
+  .it.dim img { filter: grayscale(1); }
+  /* the hero tiles here pick one hero; they do not carry the "done" look */
+  .hb.pick[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px rgba(242, 184, 75, 0.25); }
+  .hb.pick[aria-pressed="true"] img { filter: none; }
+  .hb.pick[aria-pressed="true"]::after { content: none; }
+  .hb.pick { transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), opacity 0.22s; }
+  .hb.pick.dim { opacity: 0.26; }
+  .hb.pick.dim img { filter: grayscale(1); }
+
+  #tip {
+    position: fixed; z-index: 60; pointer-events: none; max-width: 340px; padding: 10px 13px;
+    background: var(--ink); color: #1a1024; border-radius: 10px; font-size: 14px; line-height: 1.35;
+    box-shadow: 0 14px 30px -8px #000;
+  }
+  #tip strong { display: block; font-weight: 600; }
+  #tip span { display: block; opacity: 0.82; }
+  #tip span + span { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(26, 16, 36, 0.16); }
+
+  /* what one souvenir does: opens on press-and-hold (phone) or right-click */
+  .sv { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .sheet {
+    position: fixed; z-index: 55; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(540px, calc(100vw - 24px));
+    transform: translateX(-50%); padding: 18px 18px 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #2c2140, #1f172e); border: 1px solid var(--line-2);
+    box-shadow: 0 30px 60px -10px #000, 0 0 0 100vmax rgba(13, 9, 20, 0.55);
+    animation: sheetin 0.26s var(--ease) both;
+  }
+  .sheet[hidden] { display: none; }
+  .sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-right: 40px; }
+  .sheet-head img { width: 48px; height: 48px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+  .sheet h3 { margin: 0; font: 400 24px/1.1 var(--display); }
+  .sheet p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.45; }
+  .sheet .who { font-size: 14px; color: var(--fog); }
+  .sheet a { font-size: 14px; font-weight: 600; color: var(--gold); text-underline-offset: 3px; }
+  .sheet small { display: block; margin-top: 8px; font-size: 13px; color: var(--dim); }
+  .sheet .x {
+    position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
+    background: transparent; color: var(--fog); font-size: 24px; line-height: 1;
+  }
+  .sheet .x:hover { color: var(--ink); background: var(--wash); }
+
+  /* a file dragged over the page */
+  body.dropping::after {
+    content: "Drop the screenshot anywhere"; position: fixed; inset: 14px; z-index: 50; pointer-events: none;
+    display: grid; place-items: center; text-align: center; padding: 20px;
+    border: 2px dashed var(--gold); border-radius: 22px; background: rgba(13, 9, 20, 0.82);
+    font: 400 clamp(28px, 4.4vw, 52px)/1.05 var(--display); color: var(--ink); animation: fadein 0.16s ease-out both;
+  }
+
+  .notes { margin: 40px 2px 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); max-width: 92ch; }
+  .notes p { margin: 0 0 6px; }
+
+  /* ---------- motion ---------- */
+  .rise { animation: rise 0.7s var(--ease) both; animation-delay: calc(var(--d, 0) * 80ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes slidein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+  @keyframes ring { from { opacity: 0.95; transform: scale(0.85); } to { opacity: 0; transform: scale(1.55); } }
+  @keyframes tick { from { opacity: 0; transform: rotate(45deg) scale(0.4); } to { opacity: 1; transform: rotate(45deg) scale(1); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-6deg); } to { opacity: 1; transform: none; } }
+  @keyframes chase { from { opacity: 0.25; } to { opacity: 1; } }
+  @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+  @keyframes nope { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } 85% { transform: translateX(-2px); } }
+  @keyframes sheetin { from { opacity: 0; transform: translate(-50%, 18px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 560px) {
+    :root { --namecol: 128px; }
+    main { padding: 26px 14px 44px; }
+    .layout { margin-top: 30px; gap: 20px; }
+    .col { gap: 20px; }
+    .panel { padding: 18px 14px; border-radius: 16px; }
+    h2, .no { font-size: 23px; }
+    .shead { flex-wrap: wrap; row-gap: 8px; }
+    .count { width: 100%; margin-left: 0; }
+    .say.one { min-height: 44px; }
+    .say.tall { min-height: 132px; }
+    .itemgrid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+    .pickrow { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); }
+    .pickrow .hb { aspect-ratio: auto; height: 44px; }
+    .ghost, .seg button { min-height: 44px; }
+    .how summary { min-height: 40px; }
+    .tools input { flex-basis: 100%; }
+    .tools .ghost { flex: 1; }
+    .sub { font-size: 16px; margin-top: 16px; }
+    .ticket { --stub: 96px; min-height: 0; }
+    .tk-main { padding: 30px 14px 28px 18px; }
+    .tk-hero { --side: 0px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tk-pic { width: 76px; height: 43px; }
+    .tk-num { font-size: 58px; }
+    .tk-unit { font-size: 12px; letter-spacing: 0.16em; }
+    .row { grid-template-columns: 24px minmax(0, 1fr) 14px; grid-template-areas: 'rk name chev' 'rk track chev'; gap: 2px 8px; padding: 9px 10px 9px 12px; }
+    .rk { grid-area: rk; }
+    .row .name { grid-area: name; }
+    .track { grid-area: track; }
+    .chev { grid-area: chev; }
+    .rk { font-size: 14px; }
+    .name { gap: 8px; }
+    .hp { width: 32px; height: 18px; border-radius: 3px; }
+    .track { padding-right: 34px; }
+    .segw { height: 20px; }
+    .grp { grid-template-columns: 1fr; gap: 4px; }
+    .detail { padding-left: 12px; padding-right: 12px; }
+    .controls .ghost { margin-left: 0; }
+    .gridwrap { padding: 10px; }
+    .howin { grid-template-columns: 1fr; }
+    .sample { max-width: 220px; }
+    .shot span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .scan { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="awning" aria-hidden="true"></div>
+<main>
+  <header class="top">
+    <div class="brand rise" style="--d:0">
+      <p class="eyebrow">Dota 2 <i></i> Midway of Madness</p>
+      <h1>Souvenir <span>Helper</span></h1>
+      <p class="sub">Read your collection from a screenshot, tick off the heroes you have done, and see who to play next. Everything is saved in this browser.</p>
+    </div>
+    <div class="ticketwrap rise" style="--d:1">
+      <section class="ticket" id="spot" aria-labelledby="spot-h">
+        <h2 id="spot-h" class="vh">Who to play next</h2>
+        <i class="bulbs b1" aria-hidden="true"></i><i class="bulbs b2" aria-hidden="true"></i>
+        <div class="tk-main" id="spotMain"></div>
+        <div class="tk-stub" id="spotStub"></div>
+      </section>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel rise" style="--d:2" aria-labelledby="h-pick">
+      <div class="shead">
+        <span class="no" aria-hidden="true">01</span>
+        <h2 id="h-pick">Your collection</h2>
+        <p class="count" id="count"></p>
+      </div>
+      <div class="shot">
+        <button type="button" class="solid" id="shotBtn">Fill from a screenshot</button>
+        <input type="file" id="shotFile" accept="image/*" hidden>
+        <span>or paste it with Ctrl+V, or drop it anywhere</span>
+      </div>
+      <details class="how" id="how">
+        <summary>What the screenshot should show</summary>
+        <div class="howin">
+          <img class="sample" src="__SAMPLE__" width="480" height="594" alt="Example screenshot: the in-game panel titled Collect every souvenir, with every souvenir icon in it, the coloured ones first and the grey ones last.">
+          <div>
+            <ol>
+              <li>In the game, bring up the <b>Collect every souvenir</b> panel (under Achievements on the Midway of Madness screen).</li>
+              <li>Take a screenshot with the whole panel in it, from the first row of icons to the last. The rest of the screen can be in the picture too.</li>
+              <li>Keep the icons clear: nothing on top of them.</li>
+            </ol>
+            <p>The picture is read inside your browser. It is not uploaded anywhere.</p>
+          </div>
+        </div>
+      </details>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search a souvenir or a hero" aria-label="Search a souvenir or a hero" autocomplete="off">
+        <button type="button" class="ghost" id="allMissing">All missing</button>
+        <button type="button" class="ghost" id="clearAll">All owned</button>
+      </div>
+      <div class="say">
+        <p class="hint">Laid out like the game: owned first, grey after. Click an icon to switch it. Hover it, or press and hold on a phone, to read what it does.</p>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+      <div class="gridwrap" id="gridwrap">
+        <div class="grid" id="grid" role="group" aria-label="All souvenirs, the ones you own first. A pressed icon is one you are missing."></div>
+        <i class="scan" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <div class="col">
+    <section class="panel rise" style="--d:3" aria-labelledby="h-done">
+      <div class="shead">
+        <span class="no" aria-hidden="true">02</span>
+        <h2 id="h-done">Heroes you have done</h2>
+        <p class="count" id="hcount"></p>
+      </div>
+      <div class="say one">
+        <p class="hint">Click the heroes you have already done. They are left out of the list below.</p>
+        <p class="status" id="hstatus" aria-live="polite"></p>
+      </div>
+      <div class="heroes" id="heroes" role="group" aria-label="All heroes. A pressed hero is one you have done."></div>
+    </section>
+
+    <section class="panel rise" style="--d:4" aria-labelledby="h-rank">
+      <div class="shead">
+        <span class="no" aria-hidden="true">03</span>
+        <h2 id="h-rank">Heroes to play</h2>
+      </div>
+      <div class="controls">
+        <div class="seg" role="radiogroup" aria-label="Which lists to count">
+          <button type="button" role="radio" aria-checked="true" data-mode="main">Main list</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="all">Main + extra list</button>
+        </div>
+        <button type="button" class="ghost" id="toggleAll" aria-pressed="false">Expand all</button>
+      </div>
+      <ul class="legend" aria-label="Bar colours">
+        <li data-k="excl"><i class="sw"></i>Exclusive to this hero</li>
+        <li data-k="main"><i class="sw"></i>Flex, main list</li>
+        <li data-k="flex" id="legFlex"><i class="sw"></i><span>Flex, extra list</span></li>
+      </ul>
+      <div class="card">
+        <p class="empty" id="empty">Nothing is greyed out yet. Grey out the souvenirs you are missing to see which heroes to play.</p>
+        <ol class="rows" id="rows" hidden></ol>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <section class="panel wide rise" style="--d:5" aria-labelledby="h-shop">
+    <div class="shead">
+      <span class="no" aria-hidden="true">04</span>
+      <h2 id="h-shop">Shop and antiques</h2>
+      <p class="count" id="shopCount"></p>
+    </div>
+    <div class="say tall"><p class="status" id="shopSay" aria-live="polite"></p></div>
+    <div class="shop">
+      <div class="heroes pickrow" id="shopHeroes" role="group" aria-label="Pick a hero to see its pool"></div>
+      <div>
+        <h3 class="sub">Antiques <span id="antN"></span></h3>
+        <div class="itemgrid" id="antGrid" role="group" aria-label="Antiques"></div>
+        <h3 class="sub">Shop items <span id="shopN"></span></h3>
+        <div class="itemgrid" id="shopGrid" role="group" aria-label="Shop items"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <p>Each hero has a main list of 16 souvenirs (its own exclusives plus some flex souvenirs) and an extra list of 15 to 19 flex souvenirs. How often the extra list comes up is not documented, so the chart counts the main list unless you switch it.</p>
+    <p>Shop and antique pools from dotaantiques.com, as updated on 19 Dec 2026. The antique pools match a second guide hero for hero. Vambrace is shown for every hero, as that guide has it; two other sites list it as a part with no pool. The shop item pools come from the one site.</p>
+    <p>What each souvenir does is written for this page from Dota Antiques’ data as of 19 Dec 2026, with every number checked against it. It will not follow later patches by itself. A souvenir’s name in the hero lists links to the game’s own wording.</p>
+    <p>Reading a screenshot is a best effort. If an icon comes out wrong, click it to fix it.</p>
+    <p>Unofficial fan tool, not affiliated with Valve. Dota 2 and its art belong to Valve. Pool data from dotaantiques.com, read on 19 Dec 2026.</p>
+  </footer>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-labelledby="sheetName" hidden>
+  <button type="button" class="x" id="sheetX" aria-label="Close">×</button>
+  <div class="sheet-head"><img id="sheetPic" alt="" width="48" height="48"><h3 id="sheetName"></h3></div>
+  <p id="sheetText"></p>
+  <p class="who" id="sheetWho"></p>
+  <a id="sheetLink" target="_blank" rel="noopener">The game’s own wording on Dota Antiques</a>
+  <small id="sheetDate"></small>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+// ---- data: update these blocks when Valve changes the pools ----
+// heroes: [name, portrait key]
+const HEROES = /*__HEROES__*/[];
+// souvenirs in in-game order: [key, name, heroes with it on their main list, heroes with it on their extra list]
+const SV = /*__SV__*/[];
+// pictures, stored in this file so the page needs nothing else
+const ICON_SRC = /*__ICONSRC__*/{};
+const HERO_SRC = /*__HEROSRC__*/{};
+// ---- end of data ----
+
+const SERIES = [
+  { k: 'excl', label: 'Exclusive to this hero', short: 'Exclusive' },
+  { k: 'main', label: 'Flex, main list', short: 'Flex, main list' },
+  { k: 'flex', label: 'Flex, extra list', short: 'Flex, extra list' }
+];
+const KEY_MISSING = 'mom-helper.missing.v1';
+const KEY_MODE = 'mom-helper.mode.v1';
+const KEY_DONE = 'mom-helper.done.v1';
+
+// browser storage can be unavailable (private mode, blocked): the page then still works, it just forgets
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* not saved */ } }
+};
+
+const isExclusive = s => s[2].length === 1 && s[3].length === 0;
+const KNOWN = new Set(SV.map(s => s[0]));
+let missing = new Set();   // keys of the souvenirs greyed out
+let mode = 'main';
+try {
+  const saved = JSON.parse(store.get(KEY_MISSING) || '[]');
+  if (Array.isArray(saved)) missing = new Set(saved.filter(k => KNOWN.has(k)));
+} catch (e) { /* unreadable: start empty */ }
+if (store.get(KEY_MODE) === 'all') mode = 'all';
+let done = new Set();      // portrait keys of the heroes marked as done
+try {
+  const saved = JSON.parse(store.get(KEY_DONE) || '[]');
+  if (Array.isArray(saved)) done = new Set(saved.filter(k => HEROES.some(h => h[1] === k)));
+} catch (e) { /* unreadable: start empty */ }
+const save = () => {
+  store.set(KEY_MISSING, JSON.stringify([...missing]));
+  store.set(KEY_MODE, mode);
+  store.set(KEY_DONE, JSON.stringify([...done]));
+};
+
+const $ = id => document.getElementById(id);
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;   // the person asked for less motion
+let booted = false;
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+// decorative picture beside a name; removes itself if it cannot be shown, so the name still reads
+const pic = (cls, src, w, hgt) => {
+  const im = el('img', cls);
+  im.alt = '';
+  im.decoding = 'async';
+  im.width = w;
+  im.height = hgt;
+  im.addEventListener('error', () => im.remove());
+  im.src = src;
+  return im;
+};
+const tip = $('tip');
+function showTip(e, title, lines) {
+  if (e.pointerType !== 'mouse') return;
+  tip.replaceChildren(el('strong', null, title), ...lines.map(t => el('span', null, t)));
+  tip.hidden = false;
+  moveTip(e);
+}
+function moveTip(e) {
+  if (tip.hidden) return;
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = Math.max(8, x) + 'px';
+  tip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip() { tip.hidden = true; }
+
+// ---------- 1. picker ----------
+const whoGets = s => {
+  if (isExclusive(s)) return 'Exclusive to ' + HEROES[s[2][0]][0];
+  const n = s[2].length + s[3].length;
+  return 'Flex souvenir, ' + (n === HEROES.length ? 'every hero' : n + ' heroes');
+};
+const DESC = /*__DESC__*/{};            // what each souvenir does, in this page's own words
+const DESC_DATE = '19 Dec 2026';
+const sourceOf = slug => 'https://dotaantiques.com/souvenirs/' + slug;
+// the card for one souvenir: press and hold on a touch screen, or right-click
+const sheet = $('sheet');
+let held = false, holdTimer = 0;
+function openSheet(s) {
+  hideTip();
+  $('sheetName').textContent = s[1];
+  $('sheetText').textContent = DESC[s[0]] || 'No description on file.';
+  // a long list reads better as "every hero except ..."
+  const names = h => h.length === HEROES.length ? 'every hero'
+    : h.length >= HEROES.length - 6 ? 'every hero except ' + HEROES.map((x, i) => i).filter(i => !h.includes(i)).map(i => HEROES[i][0]).join(', ')
+    : h.map(i => HEROES[i][0]).join(', ');
+  $('sheetWho').textContent = isExclusive(s) ? 'Exclusive to ' + HEROES[s[2][0]][0] + '.'
+    : [s[2].length ? 'Main list: ' + names(s[2]) + '.' : '', s[3].length ? 'Extra list: ' + names(s[3]) + '.' : ''].filter(Boolean).join(' ');
+  if (ICON_SRC[s[0]]) { $('sheetPic').src = ICON_SRC[s[0]]; $('sheetPic').hidden = false; } else $('sheetPic').hidden = true;
+  $('sheetLink').href = sourceOf(s[0]);
+  $('sheetDate').textContent = 'As of ' + DESC_DATE + '.';
+  sheet.hidden = true;                    // restart the slide-in when it is already open
+  void sheet.offsetWidth;
+  sheet.hidden = false;
+}
+const closeSheet = () => { sheet.hidden = true; };
+$('sheetX').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !e.target.closest('.sv')) closeSheet(); });
+const grid = $('grid');
+const cells = SV.map(s => {
+  const b = el('button', 'sv');
+  b.type = 'button';
+  b.setAttribute('aria-label', s[1]);
+  b.setAttribute('aria-pressed', String(missing.has(s[0])));
+  if (ICON_SRC[s[0]]) b.append(pic(null, ICON_SRC[s[0]], 56, 56));
+  else b.textContent = s[1].slice(0, 2);
+  const flip = () => {
+    const now = !missing.has(s[0]);
+    now ? missing.add(s[0]) : missing.delete(s[0]);
+    b.setAttribute('aria-pressed', String(now));
+    b.classList.remove('check');
+    changed();
+    arrange(true);
+    b.classList.add('landed');
+    setTimeout(() => b.classList.remove('landed'), 650);
+    return now;
+  };
+  b.addEventListener('pointerdown', e => {
+    held = false;
+    clearTimeout(holdTimer);
+    if (e.pointerType !== 'mouse') holdTimer = setTimeout(() => { held = true; openSheet(s); }, 480);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => clearTimeout(holdTimer)));
+  b.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(holdTimer); held = e.pointerType !== 'mouse' && e.button !== 2 ? true : held; openSheet(s); });
+  b.addEventListener('click', () => {
+    if (held) { held = false; return; }      // that press opened the card; it is not a switch
+    hideTip();
+    const now = flip();
+    // the icon has just moved to the other group, so offer the way back here
+    setStatus(s[1] + (now ? ' greyed out: missing.' : ' back in colour: owned.'), () => { flip(); setStatus('Undone.'); });
+  });
+  b.addEventListener('pointerenter', e => showTip(e, s[1], [DESC[s[0]], whoGets(s)].filter(Boolean)));
+  b.addEventListener('pointermove', moveTip);
+  b.addEventListener('pointerleave', hideTip);
+  grid.append(b);
+  return b;
+});
+const noMatch = el('p', 'nomatch', 'No souvenir or hero matches that search.');
+noMatch.hidden = true;
+grid.append(noMatch);
+
+// Same layout as the game: owned souvenirs first, missing ones after, each in the game's order.
+let order = SV.map((s, i) => i);
+function arrange(animate) {
+  const want = SV.map((s, i) => i).sort((a, b) => (missing.has(SV[a][0]) - missing.has(SV[b][0])) || a - b);
+  if (want.every((v, k) => v === order[k])) return;
+  const move = animate && cells[0].animate && !calm();
+  const from = move ? cells.map(b => b.hidden ? null : b.getBoundingClientRect()) : null;
+  const focused = document.activeElement;
+  want.forEach(i => grid.append(cells[i]));
+  grid.append(noMatch);
+  order = want;
+  if (focused && focused !== document.activeElement && grid.contains(focused)) focused.focus({ preventScroll: true });
+  if (move) cells.forEach((b, i) => {
+    if (!from[i]) return;
+    const to = b.getBoundingClientRect(), dx = from[i].left - to.left, dy = from[i].top - to.top;
+    if (dx || dy) b.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 300, easing: EASE });
+  });
+}
+// after a change to the whole grid, the icons come back in as one quick wave
+function wave() {
+  if (calm()) return;
+  order.forEach((i, k) => cells[i].style.setProperty('--i', k));
+  grid.classList.remove('wave');
+  void grid.offsetWidth;
+  grid.classList.add('wave');
+  clearTimeout(wave.t);
+  wave.t = setTimeout(() => grid.classList.remove('wave'), 900);
+}
+
+function setStatus(text, undo, kind) {
+  const st = $('status');
+  st.dataset.kind = kind || '';
+  st.replaceChildren(document.createTextNode(text));
+  if (undo) {
+    const u = el('button', null, 'Undo');
+    u.type = 'button';
+    u.addEventListener('click', undo);
+    st.append(u);
+  }
+}
+function showAll(next) {
+  missing = next;
+  cells.forEach((b, i) => { b.setAttribute('aria-pressed', String(missing.has(SV[i][0]))); b.classList.remove('check'); });
+  changed();
+  arrange(false);
+  wave();
+}
+function setAll(next, message) {
+  const before = new Set(missing);
+  showAll(next);
+  setStatus(message, () => { showAll(before); setStatus('Undone.'); });
+}
+$('allMissing').addEventListener('click', () => setAll(new Set(KNOWN), 'All ' + SV.length + ' greyed out. Click the ones you own to bring them back.'));
+$('clearAll').addEventListener('click', () => setAll(new Set(), 'All ' + SV.length + ' back in colour: nothing is greyed out.'));
+
+$('q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  let any = false;
+  SV.forEach((s, i) => {
+    const hit = !q || s[1].toLowerCase().includes(q) ||
+      s[2].concat(s[3]).some(h => HEROES[h][0].toLowerCase().includes(q));
+    cells[i].hidden = !hit;
+    any = any || hit;
+  });
+  noMatch.hidden = any;
+});
+
+/*__SHOTCORE__*/
+
+// ---------- reading a screenshot: the page side ----------
+const shotBtn = $('shotBtn'), shotFile = $('shotFile');
+const RETAKE = ' Take it again with the whole panel in view, like the example.';
+const WHY = {
+  nogrid: 'Could not find the souvenir icons in that picture. Use a screenshot of the collection panel, like the example.',
+  cut: 'Some icons are cut off by the edge of that picture, so nothing was changed.' + RETAKE,
+  gaps: 'Something covers part of the icons in that picture, so nothing was changed. Take it again with the icons clear.',
+  part: 'That picture does not show enough of the collection to be sure, so nothing was changed.' + RETAKE,
+  order: 'The icons in that picture do not line up with the game\u2019s order, so nothing was changed.' + RETAKE,
+  size: 'That picture is too small or too large to read. A normal screenshot works best.',
+  file: 'That is not a picture this browser can open.'
+};
+const whyNot = r => WHY[r.why] || (r.why === 'toomany' ? WHY.nogrid : WHY.size);
+
+let refsReady = null;        // the 184 pictures prepared for comparing, made on first use
+function loadRefs() {
+  if (!refsReady) refsReady = (async () => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 56;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    const icons = [];
+    for (const s of SV) {
+      const im = new Image();
+      im.src = ICON_SRC[s[0]];
+      await im.decode();
+      cx.clearRect(0, 0, 56, 56);
+      cx.drawImage(im, 0, 0, 56, 56);
+      icons.push(cx.getImageData(0, 0, 56, 56));
+    }
+    return ShotReader.prepare(icons);
+  })();
+  return refsReady;
+}
+async function pixelsOf(file) {
+  let src, w, h;
+  if (window.createImageBitmap) { src = await createImageBitmap(file); w = src.width; h = src.height; }
+  else {
+    src = new Image();
+    const url = URL.createObjectURL(file);
+    try { src.src = url; await src.decode(); } finally { URL.revokeObjectURL(url); }
+    w = src.naturalWidth; h = src.naturalHeight;
+  }
+  if (w * h > 40e6) { if (src.close) src.close(); return null; }
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.fillStyle = '#000';
+  cx.fillRect(0, 0, w, h);
+  cx.drawImage(src, 0, 0);
+  if (src.close) src.close();
+  return cx.getImageData(0, 0, w, h);
+}
+let reading = false;
+async function readShot(file) {
+  if (reading || !file) return;
+  reading = true;
+  shotBtn.disabled = true;
+  const wall = $('gridwrap');
+  const refuse = text => {
+    setStatus(text, null, 'bad');
+    wall.classList.remove('reading', 'nope');
+    void wall.offsetWidth;
+    wall.classList.add('nope');
+  };
+  setStatus('Reading the screenshot\u2026');
+  wall.classList.add('reading');
+  try {
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 70)));   // let the scan start before the work does
+    const refs = await loadRefs();
+    let px;
+    try { px = await pixelsOf(file); } catch (e) { refuse(WHY.file); return; }
+    if (!px) { refuse(WHY.size); return; }
+    const res = ShotReader.read(px, refs);
+    if (!res.ok) { refuse(whyNot(res)); return; }
+    const next = new Set(res.missing.map(i => SV[i][0]));
+    let msg = 'Screenshot read: ' + next.size + ' missing, ' + (SV.length - next.size) + ' owned.';
+    msg += res.whole ? ' All ' + SV.length + ' icons were in the picture.'
+      : ' Only the end of the collection was in the picture, so everything above it counts as owned.';
+    if (res.unsure.length) msg += ' Check the ' + (res.unsure.length === 1 ? 'outlined icon' : res.unsure.length + ' outlined icons') + ': the match was weak.';
+    setAll(next, msg);
+    res.unsure.forEach(i => cells[i].classList.add('check'));
+    $('how').open = false;
+  } catch (e) {
+    refuse('Something went wrong while reading that picture. Nothing was changed.');
+  } finally {
+    wall.classList.remove('reading');
+    reading = false;
+    shotBtn.disabled = false;
+    shotFile.value = '';
+  }
+}
+const firstImage = list => [...(list || [])].find(f => f.type.startsWith('image/'));
+shotBtn.addEventListener('click', () => shotFile.click());
+shotFile.addEventListener('change', () => readShot(shotFile.files[0]));
+document.addEventListener('paste', e => {
+  const f = firstImage(e.clipboardData && e.clipboardData.files);
+  if (f) { e.preventDefault(); readShot(f); }
+});
+const dragsFile = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+document.addEventListener('dragover', e => { if (dragsFile(e)) { e.preventDefault(); document.body.classList.add('dropping'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+document.addEventListener('drop', e => {
+  document.body.classList.remove('dropping');
+  if (!dragsFile(e)) return;
+  e.preventDefault();
+  const f = firstImage(e.dataTransfer.files);
+  f ? readShot(f) : setStatus(WHY.file, null, 'bad');
+});
+
+// ---------- 04 shop items and antiques ----------
+// [slug, name, kind, gold, [hero positions]]: which heroes have the item in their pool
+const ITEMS = /*__ITEMS__*/[];
+const ITEM_SRC = /*__ITEMSRC__*/{};
+const RECIPES = /*__RECIPES__*/{};       // antique -> its routes, each a list of ingredient names
+// A listed item that goes into a listed antique can be built by that antique's heroes too,
+// even when it is not in their own pool (Sange and Yasha for a hero with Trident, say).
+const itemAt = new Map(ITEMS.map((it, k) => [it[1], k]));
+const partOf = ITEMS.map(() => []);
+ITEMS.forEach((it, a) => (RECIPES[it[0]] || []).forEach(route => route.forEach(ing => {
+  const k = itemAt.get(ing.replace(/ \u00d7\d+$/, ''));
+  if (k !== undefined && !partOf[k].includes(a)) partOf[k].push(a);
+})));
+const viaAntique = (k, h) => partOf[k].filter(a => ITEMS[a][4].includes(h));   // antiques that bring item k to hero h
+const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const shopSay = $('shopSay');
+const nAnt = ITEMS.filter(it => it[2] === 'antique').length, nShop = ITEMS.length - nAnt;
+let pickHero = -1, pickItem = -1;        // one of the two at most
+const gold = n => n.toLocaleString('en-US');
+const heroPicks = HEROES.map((hero, i) => {
+  const b = el('button', 'hb pick');
+  b.type = 'button';
+  b.setAttribute('aria-label', hero[0]);
+  if (HERO_SRC[hero[1]]) b.append(pic(null, HERO_SRC[hero[1]], 92, 52));
+  else b.textContent = hero[0];
+  b.addEventListener('click', () => { pickHero = pickHero === i ? -1 : i; pickItem = -1; hideTip(); paintShop(); });
+  b.addEventListener('pointerenter', e => showTip(e, hero[0], ['Show what this hero can get']));
+  b.addEventListener('pointermove', moveTip);
+  b.addEventListener('pointerleave', hideTip);
+  $('shopHeroes').append(b);
+  return b;
+});
+const itemPicks = ITEMS.map((it, k) => {
+  const b = el('button', 'it');
+  b.type = 'button';
+  const who = it[4].length === HEROES.length ? 'every hero' : it[4].length + (it[4].length === 1 ? ' hero' : ' heroes');
+  b.setAttribute('aria-label', it[1] + ', ' + (it[2] === 'antique' ? 'antique' : 'shop item') + ', ' + gold(it[3]) + ' gold, ' + who);
+  if (ITEM_SRC[it[0]]) b.append(pic(null, ITEM_SRC[it[0]], 66, 48));
+  b.append(el('span', null, it[1]));
+  b.addEventListener('click', () => { pickItem = pickItem === k ? -1 : k; pickHero = -1; hideTip(); paintShop(); });
+  b.addEventListener('pointerenter', e => showTip(e, it[1], [gold(it[3]) + ' gold', 'In the pool of ' + who]));
+  b.addEventListener('pointermove', moveTip);
+  b.addEventListener('pointerleave', hideTip);
+  $(it[2] === 'antique' ? 'antGrid' : 'shopGrid').append(b);
+  return b;
+});
+function paintShop() {
+  const sel = pickItem >= 0 ? ITEMS[pickItem] : null;
+  const extra = [];                       // heroes who get the picked item only as a part
+  heroPicks.forEach((b, i) => {
+    const has = !sel || sel[4].includes(i);
+    const part = !has && viaAntique(pickItem, i).length > 0;
+    if (part) extra.push(i);
+    b.setAttribute('aria-pressed', String(pickHero === i));
+    b.classList.toggle('dim', !has && !part);
+    b.classList.toggle('part', part);
+  });
+  let a = 0, sh = 0;
+  const parts = [], through = [];
+  itemPicks.forEach((b, k) => {
+    const has = pickHero < 0 || ITEMS[k][4].includes(pickHero);
+    const via = has || pickHero < 0 ? [] : viaAntique(k, pickHero);
+    if (pickHero >= 0 && has) ITEMS[k][2] === 'antique' ? a++ : sh++;
+    if (via.length) { parts.push(ITEMS[k][1]); via.forEach(x => { if (!through.includes(ITEMS[x][1])) through.push(ITEMS[x][1]); }); }
+    b.setAttribute('aria-pressed', String(pickItem === k));
+    b.classList.toggle('dim', !has && !via.length);
+    b.classList.toggle('part', via.length > 0);
+  });
+  $('antN').textContent = pickHero >= 0 ? a + ' of ' + nAnt : String(nAnt);
+  $('shopN').textContent = pickHero >= 0 ? sh + ' of ' + nShop + (parts.length ? ' + ' + parts.length + ' as parts' : '') : String(nShop);
+  if (pickHero >= 0) {
+    shopSay.textContent = HEROES[pickHero][0] + ' can build ' + a + ' of the ' + nAnt + ' antiques and can be offered ' + sh + ' of the ' + nShop + ' shop items.' +
+      (parts.length ? ' It can also build ' + listOf(parts) + ' as ' + (parts.length === 1 ? 'a part' : 'parts') + ' of ' + listOf(through) + '.' : '') +
+      ' The rest are dimmed.';
+  } else if (sel) {
+    const pool = sel[4], what = sel[2] === 'antique' ? 'antique' : 'shop item';
+    const routes = RECIPES[sel[0]];
+    shopSay.textContent = sel[1] + ' (' + what + ', ' + gold(sel[3]) + ' gold) is in ' +
+      (pool.length === HEROES.length ? 'every hero\u2019s pool.'
+        : 'the pool of ' + pool.length + (pool.length === 1 ? ' hero: ' : ' heroes: ') + pool.map(i => HEROES[i][0]).join(', ') + '.') +
+      (extra.length ? ' ' + extra.length + ' more can build it as a part of ' + listOf(partOf[pickItem].map(x => ITEMS[x][1])) + ': ' + extra.map(i => HEROES[i][0]).join(', ') + '.' : '') +
+      (routes ? ' Built from ' + routes.map(r => r.join(' + ')).join(', or ') + '.' : '');
+  } else {
+    shopSay.textContent = 'Pick a hero to see what it can build and be offered, or pick an item to see which heroes can get it.';
+  }
+}
+$('shopCount').textContent = nAnt + ' antiques \u00b7 ' + nShop + ' shop items';
+paintShop();
+
+// ---------- 2. hero picker ----------
+const heroGrid = $('heroes');
+HEROES.forEach(hero => {
+  const b = el('button', 'hb');
+  b.type = 'button';
+  b.setAttribute('aria-label', hero[0]);
+  b.setAttribute('aria-pressed', String(done.has(hero[1])));
+  if (HERO_SRC[hero[1]]) b.append(pic(null, HERO_SRC[hero[1]], 92, 52));
+  else b.textContent = hero[0];
+  b.addEventListener('click', () => {
+    const now = !done.has(hero[1]);
+    now ? done.add(hero[1]) : done.delete(hero[1]);
+    b.setAttribute('aria-pressed', String(now));
+    $('hstatus').textContent = hero[0] + (now ? ' marked as done: left out of the list.' : ' not done: back in the list.');
+    hideTip();
+    changed();
+  });
+  b.addEventListener('pointerenter', e => showTip(e, hero[0], [done.has(hero[1]) ? 'Done' : 'Not done yet']));
+  b.addEventListener('pointermove', moveTip);
+  b.addEventListener('pointerleave', hideTip);
+  heroGrid.append(b);
+});
+
+// ---------- 3. ranking ----------
+const rowsEl = $('rows');
+const toggleAll = $('toggleAll');
+const nodes = HEROES.map((hero, i) => {
+  const li = el('li', 'hero');
+  const btn = el('button', 'row');
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'd' + i);
+  const rk = el('span', 'rk');
+  rk.setAttribute('aria-hidden', 'true');
+  const name = el('span', 'name');
+  if (HERO_SRC[hero[1]]) name.append(pic('hp', HERO_SRC[hero[1]], 46, 26));
+  name.append(el('span', null, hero[0]));
+  btn.append(rk, name);
+
+  const n = { i, hero: hero[0], li, btn, rk, segs: {}, open: false, excl: [], main: [], flex: [] };
+  const track = el('span', 'track');
+  SERIES.forEach(s => {
+    const w = el('span', 'segw');
+    w.dataset.k = s.k;
+    w.append(el('i'));
+    w.addEventListener('pointerenter', e => showTip(e, n.hero + ' \u00b7 ' + s.label + ': ' + n[s.k].length, n[s.k].map(x => x[1])));
+    w.addEventListener('pointermove', moveTip);
+    w.addEventListener('pointerleave', hideTip);
+    n.segs[s.k] = w;
+    track.append(w);
+  });
+  n.val = el('span', 'val');
+  track.append(n.val);
+  btn.append(track, el('span', 'chev'));
+
+  n.detail = el('div', 'detail');
+  n.detail.id = 'd' + i;
+  n.detail.hidden = true;
+  btn.addEventListener('click', () => { hideTip(); setOpen(n, !n.open); });
+  li.append(btn, n.detail);
+  return n;
+});
+
+const mainCount = n => n.excl.length + n.main.length;
+const shown = n => mainCount(n) + (mode === 'all' ? n.flex.length : 0);
+
+function setOpen(n, open) {
+  n.open = open;
+  n.detail.hidden = !open;
+  n.btn.setAttribute('aria-expanded', String(open));
+  if (open) fillDetail(n);
+}
+// the list of missing souvenirs under one hero; only built while that hero is open
+function fillDetail(n) {
+  const dl = el('dl');
+  SERIES.forEach(s => {
+    if (!n[s.k].length) return;
+    const g = el('div', 'grp' + (s.k === 'flex' && mode !== 'all' ? ' muted' : ''));
+    g.dataset.k = s.k;
+    const dt = el('dt');
+    dt.append(el('i', 'sw'), el('span', null, s.short), el('b', null, String(n[s.k].length)));
+    const items = el('ul', 'items');
+    n[s.k].forEach(sv => {
+      const item = el('li');
+      if (ICON_SRC[sv[0]]) item.append(pic('ic', ICON_SRC[sv[0]], 28, 28));
+      const box = el('div'), link = el('a', null, sv[1]);
+      link.href = sourceOf(sv[0]);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.title = 'The game\u2019s own wording, on Dota Antiques';
+      box.append(link);
+      if (DESC[sv[0]]) box.append(el('p', null, DESC[sv[0]]));
+      item.append(box);
+      items.append(item);
+    });
+    const dd = el('dd');
+    dd.append(items);
+    g.append(dt, dd);
+    dl.append(g);
+  });
+  if (!dl.children.length) dl.append(el('div', 'grp muted', 'None of your missing souvenirs are on this hero\u2019s lists.'));
+  n.detail.replaceChildren(dl);
+}
+
+// ---------- the ticket: who to play next ----------
+const spotEl = $('spot'), spotMain = $('spotMain'), spotStub = $('spotStub');
+let spotSig = null;
+function renderSpot(ranked) {
+  const top = ranked.length && shown(ranked[0]) > 0 ? ranked[0] : null;
+  let sig, main, stub;
+  if (!top) {
+    const say = missing.size === 0
+      ? ['Step right up', 'Who do I play next?', 'Fill in your collection below and this ticket calls it out.']
+      : ranked.length === 0
+        ? ['All done', 'Every hero is ticked off', 'Untick a hero below to get a pick again.']
+        : ['No prize here', 'Nothing left to win', mode === 'all'
+          ? 'None of the heroes you have left can be offered a souvenir you are missing.'
+          : 'None of the heroes you have left has a missing souvenir on its main list. Try Main + extra list.'];
+    sig = say.join('|');
+    main = [el('p', 'tk-eyebrow', say[0]), el('p', 'tk-name small', say[1]), el('p', 'tk-why', say[2])];
+    stub = [el('b', 'tk-num ghostnum', '?')];
+  } else {
+    const count = shown(top);
+    const items = top.excl.concat(top.main, mode === 'all' ? top.flex : []);
+    const level = ranked.filter(x => shown(x) === count).length - 1;
+    sig = [top.hero, count, mode, level, items.map(x => x[0]).join(',')].join('|');
+    const head = el('div', 'tk-hero');
+    const key = HEROES[top.i][1];
+    if (HERO_SRC[key]) head.append(pic('tk-pic', HERO_SRC[key], 92, 52));
+    const nm = el('p', 'tk-name', top.hero);
+    nm.style.setProperty('--chars', Math.max(...top.hero.split(' ').map(w => w.length)));   // longest word sets the size
+    head.append(nm);
+    const why = el('p', 'tk-why',
+      (count === 1 ? '1 souvenir you are missing' : count + ' souvenirs you are missing') + ' can be offered here' +
+      (level ? ', level with ' + level + (level === 1 ? ' other hero.' : ' other heroes.') : '.'));
+    const list = el('ul', 'tk-items');
+    list.setAttribute('aria-label', items.map(x => x[1]).join(', '));
+    items.slice(0, 9).forEach(x => {
+      const li = el('li');
+      li.title = x[1] + (DESC[x[0]] ? ': ' + DESC[x[0]] : '');
+      if (ICON_SRC[x[0]]) li.append(pic(null, ICON_SRC[x[0]], 36, 36));
+      list.append(li);
+    });
+    if (items.length > 9) list.append(el('li', 'more', '+' + (items.length - 9)));
+    main = [el('p', 'tk-eyebrow', 'Next up'), head, why, list];
+    stub = [el('b', 'tk-num', String(count)), el('span', 'tk-unit', count === 1 ? 'souvenir' : 'souvenirs'),
+      el('span', 'tk-mode', mode === 'all' ? 'main + extra list' : 'main list')];
+  }
+  if (sig === spotSig) return;
+  const first = spotSig === null;
+  spotSig = sig;
+  spotMain.replaceChildren(...main);
+  spotStub.replaceChildren(...stub);
+  if (first || calm()) return;
+  spotEl.classList.remove('call');       // a new pick: flash the sign and slide the words in
+  void spotEl.offsetWidth;
+  spotEl.classList.add('call');
+}
+
+function update() {
+  // where each row sits now, so it can slide to its new place afterwards
+  const was = booted && !rowsEl.hidden && !calm() && rowsEl.animate
+    ? new Map(nodes.filter(n => n.li.isConnected).map(n => [n, n.li.getBoundingClientRect().top])) : null;
+  nodes.forEach(n => { n.excl = []; n.main = []; n.flex = []; });
+  SV.forEach(s => {
+    if (!missing.has(s[0])) return;
+    if (isExclusive(s)) nodes[s[2][0]].excl.push(s);
+    else s[2].forEach(h => nodes[h].main.push(s));
+    s[3].forEach(h => nodes[h].flex.push(s));
+  });
+  const byName = (a, b) => a[1].localeCompare(b[1]);
+  nodes.forEach(n => { n.excl.sort(byName); n.main.sort(byName); n.flex.sort(byName); });
+
+  $('count').textContent = missing.size + ' missing \u00b7 ' + (SV.length - missing.size) + ' owned';
+  const left = nodes.filter(n => !done.has(HEROES[n.i][1]));
+  nodes.forEach(n => { if (done.has(HEROES[n.i][1])) n.li.remove(); });
+  $('hcount').textContent = done.size + ' done \u00b7 ' + left.length + ' left';
+  const nothing = missing.size === 0 || left.length === 0;
+  $('empty').textContent = missing.size === 0
+    ? 'Nothing is greyed out yet. Grey out the souvenirs you are missing to see which heroes to play.'
+    : 'Every hero is marked as done. Click one above to bring it back.';
+  $('empty').hidden = !nothing;
+  rowsEl.hidden = nothing;
+
+  const max = Math.max(1, ...left.map(shown));
+  const ranked = left.slice().sort((a, b) =>
+    shown(b) - shown(a) ||
+    b.excl.length - a.excl.length ||
+    b.flex.length - a.flex.length ||
+    a.hero.localeCompare(b.hero)
+  );
+  ranked.forEach((n, place) => {
+    n.rk.textContent = String(place + 1).padStart(2, '0');
+    n.li.classList.toggle('lead', place === 0 && shown(n) > 0);
+    let last = null;
+    SERIES.forEach(s => {
+      const count = (s.k === 'flex' && mode !== 'all') ? 0 : n[s.k].length;
+      const w = n.segs[s.k];
+      w.classList.toggle('on', count > 0);
+      w.classList.toggle('gap', count > 0 && last !== null);
+      w.classList.remove('end');
+      w.style.flexBasis = (count / max * 100) + '%';
+      if (count > 0) last = w;
+    });
+    if (last) last.classList.add('end');
+    n.val.textContent = String(shown(n));
+    n.btn.setAttribute('aria-label',
+      n.hero + ': ' + mainCount(n) + ' missing on the main list (' + n.excl.length + ' exclusive, ' +
+      n.main.length + ' flex), ' + n.flex.length + ' on the extra list. Toggle souvenir list.');
+    if (n.open) fillDetail(n);
+    rowsEl.append(n.li);
+  });
+  if (was) ranked.forEach(n => {
+    const from = was.get(n), to = n.li.getBoundingClientRect().top;
+    if (from === undefined) n.li.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE });
+    else if (Math.abs(from - to) > 0.5) n.li.animate([{ transform: 'translateY(' + (from - to) + 'px)' }, { transform: 'none' }], { duration: 380, easing: EASE });
+  });
+  renderSpot(ranked);
+
+  const legFlex = $('legFlex');
+  legFlex.classList.toggle('off', mode !== 'all');
+  legFlex.querySelector('span').textContent = mode === 'all' ? 'Flex, extra list' : 'Flex, extra list (not counted in this view)';
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
+}
+function changed() { save(); update(); }
+
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; changed(); }));
+toggleAll.addEventListener('click', () => {
+  const open = toggleAll.getAttribute('aria-pressed') !== 'true';
+  toggleAll.setAttribute('aria-pressed', String(open));
+  toggleAll.textContent = open ? 'Collapse all' : 'Expand all';
+  nodes.forEach(n => setOpen(n, open));
+});
+
+update();
+arrange(false);
+wave();
+booted = true;
+$('how').open = missing.size === 0;     // show the example while there is nothing filled in yet
+</script>
+</body>
+</html>
