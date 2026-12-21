@@ -1,0 +1,324 @@
+{
+"aghanim-s-scepter": [
+"+10 All Attributes; +175 Health; +175 Mana",
+"Passive: improves your ultimate and some of your other abilities; every hero has an upgrade."
+],
+"aghanim-s-shard": [
+"",
+"Passive: improves one of your abilities or gives you a new one."
+],
+"arcane-blink": [
+"+25 Intelligence",
+"Active: teleports you up to 1400 units and restores 250 health and 100 mana when you land. Blocked for 3 seconds after an enemy hero or Roshan damages you. Cooldown 9s."
+],
+"assault-cuirass": [
+"+30 Attack Speed; +10 Armor",
+"Aura: nearby allied units and buildings get 30 attack speed and 5 armor; nearby enemy units and buildings lose 5 armor. Radius 1200."
+],
+"battle-fury": [
+"+50 Damage; +7.5 Health Regeneration; +2.75 Mana Regeneration",
+"Active: cuts down a tree. Passive: 10 extra damage against non-hero units for melee heroes, 5 for ranged. Melee heroes also cleave 60% of their attack damage as physical damage in a cone up to 650 around the target, 40% against creeps. Cooldown 3s."
+],
+"black-king-bar": [
+"+10 Strength; +24 Damage",
+"Active: a basic dispel, then 60% magic resistance, immunity to reflected and pure damage, and enemy spells' negative effects do nothing while it lasts. Duration 9 / 8 / 7s · Basic dispel · Cooldown 95s · Mana cost 50."
+],
+"bloodstone": [
+"+625 Health; +450 Mana; +15 Intelligence; +20% Spell Lifesteal",
+"Active: spell lifesteal goes up to 70% for 5 seconds. Aura: enemies take 8% more damage from spells. Cooldown 30s · Radius 1200."
+],
+"bloodthorn": [
+"+25 Intelligence; +70 Attack Speed; +4 Mana Regeneration; +20 Damage",
+"Active: silences the target for 5 seconds; when the silence ends it takes another 60% of the damage it took meanwhile, as magic damage. Attacks on the silenced target deal 50 extra damage from heroes and 20 from creeps, and attacks from you and your units cannot miss it. Cooldown 15s · Mana cost 150."
+],
+"boots-of-bearing": [
+"+8 Strength; +65 Movement Speed; +18 Health Regeneration",
+"Active: nearby allies get +50 attack speed and +15% movement speed for 6 seconds, and ignore slows for the first 1.5 seconds. Aura: allies get 15 movement speed and 2.5 health regeneration. Movement speed from several pairs of boots does not add up. Radius 1200 · Cooldown 30s."
+],
+"butterfly": [
+"+30 Agility; +30% Evasion; +30 Attack Speed; +30 Damage",
+""
+],
+"caduceus": [
+"+8 Strength; +8 Agility; +20 Intelligence; +175 Health; +6 Health Regeneration; +3 Mana Regeneration",
+"Active: pushes a unit 600 units the way it faces and gives it one charge of Empower Spell. Passive: your next single-target spell on an enemy deals 175 extra damage and slows it by 40% for 2s; on an ally it heals 200 and adds 20% movement speed for 2s. Cooldown 19s · Mana cost 150."
+],
+"crella-s-crozier": [
+"+6 All Attributes; +450 Health; +450 Mana",
+"Active: you turn into a ghost for 4 seconds, immune to physical damage but unable to attack and taking 30% more magic damage. Each second you take 6% movement speed from enemy heroes within 900 (each theft lasts 2s), the aura rises to 90%, and the health restoration it removes heals you. Aura: enemy heroes nearby lose 30% health restoration. Cooldown 20s · Radius 900."
+],
+"daedalus": [
+"+88 Damage",
+"Passive: each attack has a 30% chance to deal 225% damage."
+],
+"ethereal-blade": [
+"+25 All Attributes",
+"Active: makes the target ethereal, immune to physical damage but unable to attack and taking 30% more magic damage. An enemy target is also slowed by 80% and takes 1x the sum of your attributes + 50 as magic damage. Duration 4 seconds · Cooldown 20s · Mana cost 100."
+],
+"eye-of-skadi": [
+"+32 All Attributes",
+"Passive: attacks slow movement by 20% for melee and 40% for ranged, attack speed by 25% and health restoration by 50%, for 3 seconds."
+],
+"gleipnir": [
+"+450 Health; +200 Mana; +20 Intelligence; +60 Area of Effect",
+"Active: roots every enemy in the target area for 2s. Radius 400 · Cooldown 17s · Mana cost 150."
+],
+"guardian-greaves": [
+"+55 Movement Speed; +5 Armor; +150 Mana; +1 Mana Regeneration",
+"Active: nearby allies regain 325 health and 200 mana, and you shed most negative effects. Aura: allied units get 2.5 health regeneration and 1.5 mana regeneration. Movement speed from several pairs of boots does not add up. Radius 1200 · Basic dispel · Cooldown 45s."
+],
+"harpoon": [
+"+25 Damage; +30 Strength; +15 Agility; +25 Attack Range (Melee Only); +2.5 Mana Regeneration",
+"Active on an enemy: pulls you and the target 35% of the way toward each other; a melee hero always ends up in melee range. On a tree it pulls you all the way there. Passive: melee attacks hit twice in quick succession, and the first hit slows by 100% for 1 seconds (5s cooldown). Mana cost 50."
+],
+"hurricane-pike": [
+"+15 Intelligence; +200 Health; +20 Agility; +15 Strength; +130 Attack Range (Ranged Only)",
+"Active on an enemy: pushes you and it 425 units apart, then for 5 seconds your next 5 attacks on it ignore range and get +100 attack speed. On yourself or an ally: pushes the target 600 units the way it faces. Enemy range 425 · Cooldown 19s · Mana cost 150."
+],
+"hydra-s-breath": [
+"+15 Strength; +30 Agility; +25 Damage; +150 Attack Range (Ranged Only)",
+"Passive: attacks poison for 2.5% of the target's max health as magic damage per second, for 3 seconds. Ranged attacks have a 30% chance to also fire at up to 3 nearby enemies, with 150 extra range, inside a 120 degree arc ahead of you; those extra shots deal 20 + 75% of a normal attack and carry only the poison, while the main attack deals 20 + 100%."
+],
+"kaya-and-sange": [
+"+16 Strength; +16 Intelligence; +25% Slow Resistance; +25% Mana Regen Amplification; +10% Spell Amplification; +20% Health Restoration; +25% Mana Cost/Mana Loss Reduction",
+""
+],
+"manta-style": [
+"+10 Strength; +26 Agility; +10 Intelligence; +15 Attack Speed; +6% Movement Speed",
+"Active: makes 2 illusions of you that last 18 seconds. Melee illusions deal 33% damage and ranged ones 25%; they take 300% damage and have 35% item potency. Basic dispel · Cooldown 34s · Mana cost 125."
+],
+"mjollnir": [
+"+25 Damage; +90 Attack Speed",
+"Active: shields a unit for 12 seconds; each time it is attacked there is a 20% chance to zap the attacker and 4 more enemies nearby for 225 magic damage. Passive: a 25% chance on attack to send lightning across 12 targets within 650, 180 magic damage each. The lightning ignores evasion. Cooldown 35s · Mana cost 50."
+],
+"monkey-king-bar": [
+"+55 Damage; +50 Attack Speed",
+"Passive: each attack has an 80% chance to ignore evasion and deal 70 extra magic damage (30 from an illusion)."
+],
+"moon-shard": [
+"+140 Attack Speed; +400 Bonus Night Vision",
+"Use: eat it for a permanent 60 attack speed and 200 night vision (max 1 use). Passive: extra night vision."
+],
+"octarine-core": [
+"+450 Health; +450 Mana; +20% Cooldown Reduction; +6 Mana Regeneration",
+""
+],
+"overwhelming-blink": [
+"+25 Strength",
+"Active: teleports you up to 1200 units. Enemies within 800 of where you land take 100 + 50% of your strength as damage, plus 100% more over time, and are slowed by 35% movement speed and 70 attack speed for 4.5 seconds. Blocked for 3 seconds after an enemy hero or Roshan damages you. Cooldown 15s."
+],
+"parasma": [
+"+40 Intelligence; +40 Attack Speed; +7 Armor; +1.5 Mana Regeneration; +300 Projectile Speed",
+"Passive: your next attack poisons for 4 seconds, slowing by 25% and dealing 0.85x your intelligence each second. It cannot miss and hits buildings too, at 40% damage. Attacks also cut the target's magic resistance by 15% for 4 seconds."
+],
+"refresher-orb": [
+"+14 Health Regeneration; +7 Mana Regeneration",
+"Active: resets the cooldowns of all your abilities. Shares its cooldown with Refresher Shard, and the cooldown only runs while the orb is in your main inventory. Cooldown 180s · Mana cost 325."
+],
+"ristul-s-devotion": [
+"+8 Armor; +1 Mana Regeneration",
+"Aura: nearby allies get 20% lifesteal, 18% spell lifesteal, 18% bonus damage, 1 mana regeneration and 2 armor. Radius 1200."
+],
+"sabatons-of-mordiggian": [
+"+45 Move Speed (Ranged Heroes); +55 Move Speed (Melee Heroes); +40 Damage; +30 Attack Speed; +10 Armor; +5 Health Regeneration",
+"Toggle: while on, +40 damage, +30 strength and +5 armor; you walk through units and turn faster, with 20% more movement speed as a melee hero or 10% as ranged, and up to 40% slow resistance that shrinks as your health drops. It drains 45 health per second. Neither the drain nor the strength lost when you switch it off can kill you. Movement speed from several pairs of boots does not add up."
+],
+"sange-and-yasha": [
+"+16 Strength; +16 Agility; +16% Status Resistance; +20 Attack Speed; +10% Movement Speed; +20% Health Restoration; +30% Slow Resistance",
+""
+],
+"satanic": [
+"+25 Strength; +25 Damage; +25% Lifesteal",
+"Active: lifesteal goes up to 175% for 6 seconds. Passive: heals you for part of the physical damage you deal. Basic dispel · Cooldown 40s."
+],
+"shiva-s-guard": [
+"+17 Armor; +60 Area of Effect",
+"Active: a freezing wave deals 225 magic damage to enemies and slows their movement by 30% for 4 seconds. Aura: enemies lose 40 attack speed. Radius 840 · Cooldown 27s · Mana cost 75 · Radius 1200."
+],
+"starforge": [
+"+24 Strength; +24 Agility; +40 Intelligence; +6% Spell Amplification; +20% Mana Regen Amplification",
+"Active, channelled: after 2s a meteor falls .5s later on a 400 area, stunning for 0.75s and dealing 150 impact damage, then 60 damage per second for 6s. Units other than buildings also take 15% of their max health on impact and are slowed by 15% for 6s; buildings take 75% damage. Passive: when any of your disables ends on an enemy, it burns for 60 damage per second and moves 15% slower for 3s. Any of your abilities or items can set this off, and it adds to the meteor's burn. Cooldown 24s · Mana cost 175."
+],
+"swift-blink": [
+"+25 Agility",
+"Active: teleports you up to 1200 units, then gives you 40% phased movement speed and +35 agility for 6 seconds. Blocked for 3 seconds after an enemy hero or Roshan damages you. Cooldown 15s."
+],
+"wind-waker": [
+"+25 Movement Speed; +3 Mana Regeneration; +35 Intelligence",
+"Active: lifts a unit (you, an ally or an enemy) into a cyclone, invulnerable, for 2.5 seconds; when it is you, you can steer the cyclone at a speed of 300. Enemies take 50 magic damage when they land. Basic dispel · Cooldown 19s · Mana cost 175."
+],
+"yasha-and-kaya": [
+"+16 Agility; +16 Intelligence; +20 Attack Speed; +25% Mana Regen Amplification; +10% Movement Speed; +10% Spell Amplification; +25% Cast Speed Bonus",
+""
+],
+"apex": [
+"+75 to primary attribute (+40 to all for Universal heroes); +15 to the selected attribute; +10 to the other two",
+"Active: switches the chosen attribute. Strength adds 175 health and 3 health regen, agility 6 armor and 20 attack speed, intelligence 10% max mana and 3 mana regen."
+],
+"arcanist-s-armor": [
+"+250 health; +5 all attributes; +5 armor; +15 health regen; +30% magic resistance",
+"Active: allies within 1200 get a barrier of 425 damage for 8s that sends back 25% of the damage they take. Aura: +5 armor and +10% magic resistance. Each Consecrated charge soaks up 120 damage."
+],
+"ballista": [
+"+15 damage; +15 Agility; +10 Strength; +10 Intelligence; +400 attack range (ranged only)",
+"Active: your next attack cannot miss and deals 250 extra magic damage; ranged heroes also get 350 extra range for that attack. Passive: attacks push the target back 50 and deal 65 magic damage."
+],
+"book-of-the-dead": [
+"+35 Strength; +45 Intelligence",
+"Active: summons 2 demon warriors and 2 demon archers for 65s. The warriors burn mana with each hit and deal magic damage to whoever kills them; the archers have a slowing purge and a movement speed aura."
+],
+"devil-s-will": [
+"+11 all attributes; +250 health; +475 mana; +210 cast range",
+"Active: hits one target for 900 magic damage. Killing captains with it levels the item up, +100 damage and +30 range per level; the first level takes 1 captain kill and each level after that one more."
+],
+"elven-tunic": [
+"+6 armor; +30 movement speed; +30% evasion; +60 attack speed",
+""
+],
+"force-boots": [
+"+115 movement speed; +30 health regen; +175 health; +10 Intelligence; +300 mana; +2.5 mana regen",
+"Active: pushes the target 750 units the way it faces, and dispels it when it is an ally. Passive: +200 cast range for abilities and items."
+],
+"giant-s-ring": [
+"+40 Strength; +5 health regen",
+"Active: you grow, walk through units, and enemies under you take magic damage equal to 100% of your strength each second."
+],
+"havoc-hammer": [
+"+35 damage; +35 Strength; +60 area of effect",
+"Active: drags enemies within 400 in, slows them by 55% for 3s and deals 195 + 1.65× your strength as magic damage."
+],
+"khanda": [
+"+6 all attributes; +5.5 health regen; +2.25 mana regen; +32 damage",
+"Passive: single-target spells deal an extra 150 + 60% of your attack damage as magic damage, and the attack part has a 30% chance to crit for 200%."
+],
+"minotaur-horn": [
+"+20 Strength; +25% slow resistance; +350 health; +6 health regen; +25 movement speed",
+"Active: charge at an enemy with +900 movement speed and stun it for 1.5s. Enemies in the way are shoved aside and take magic damage equal to 25% of your movement speed. You are immune to debuffs during the charge and for 3s after."
+],
+"paladin-sword": [
+"+45 damage; +20 Strength; +30% slow resistance; +15% heal amplification; +20% lifesteal; +10% spell lifesteal",
+""
+],
+"penta-edged-sword": [
+"+87 damage; +7 armor; +100 attack range (melee only)",
+"Active: your next attack crits for 185% and slows the target by 40% movement speed and 60 attack speed for 3s."
+],
+"prince-s-knife": [
+"+200 health; +18% magic resistance; +5.5 health regen; +4.3 mana regen; +26 damage",
+"Active: your next attack hexes everything it hits for 1.5s; a target that cannot be controlled takes 200 magic damage instead. Passive: attacks burn for 35 magic damage per second for 3s."
+],
+"slippers-of-the-abyss": [
+"+65 movement speed; +50 damage (melee) / +25 (ranged); +6 armor; +25% lifesteal; +20% evasion",
+"Active: for 4s you move through units with +30% movement speed, +110 attack speed and +30% slow resistance (ranged heroes: +15% movement speed and +15% slow resistance)."
+],
+"spell-prism": [
+"+15 all attributes; +20% cooldown reduction; +8 health regen; +4 mana regen",
+"Passive: abilities and items get 20% shorter cooldowns. Built on Octarine Core."
+],
+"telescope": [
+"+325 mana; +4 mana regen; +20 Intelligence; +15 Agility; +15 Strength; +150 cast range",
+"Aura: allies within 1200 get +150 cast range, and ranged allies +150 attack range as well."
+],
+"timeless-relic": [
+"+225 health; +35 Intelligence; +15% spell amplification; +15% debuff duration; −5% mana cost",
+""
+],
+"treads-of-ermacor": [
+"+70 movement speed; +30 attack speed; +12 all attributes; +30 to the selected attribute",
+"Active: moves the +30 between strength (+275 health, +5 health regen), agility (+8 armor, +40 attack speed) and intelligence (+12% max mana, +5 mana regen). Movement speed from several pairs of boots does not add up."
+],
+"trickster-cloak": [
+"+10 armor; +35 movement speed; +25% magic resistance; +225 health; +225 mana",
+"Active: you and an ally get +5.5 armor, +60 attack speed, +25% movement speed and a barrier of 550 damage for 7s, and after 0.5s you both turn invisible (+20 movement speed while unseen). Works while channelling."
+],
+"trident": [
+"+30 all attributes; +30 damage; +30% status resistance; +30% slow resistance; +30% heal amplification; +30 attack speed; +15% movement speed; +15% spell amplification; +30% mana regen amplification; +30% cast speed",
+""
+],
+"vambrace": [
+"+15 to the selected attribute; +10 to the other two",
+"Active: switches the chosen attribute. Strength adds 175 health and 3 health regen, agility 6 armor and 20 attack speed, intelligence 10% max mana and 3 mana regen. Builds into Apex or Treads of Ermacor."
+],
+"vermillion-robe": [
+"+300 health; +10 health regen; +6 armor; +60 attack damage; +25% evasion",
+"Active: for 7s, allies within 1200 block 70 + 2% of your max health from every attack and burst for 200 + 10% of max health as magic damage. Passive: enemies within 650 burn for 75 magic damage per second, attacks on you have a 60% chance to be blocked by 75/50 damage, and an aura gives +2 armor."
+],
+"vindicator-s-axe": [
+"+60 attack damage; +30 attack speed; +20 Agility; +9% movement speed; +22% lifesteal",
+"Active: for 6s you get +100 attack speed, +6%/+12% movement speed and +15%/+30% slow resistance, but you are silenced, which sets off Vengeance. Vengeance: +30 damage while silenced and +20 armor while stunned."
+],
+"wand-of-the-brine": [
+"+50 Intelligence; +10% spell amplification; +20% mana regen amplification",
+"Active: seals an ally in a healing bubble for 3s, invulnerable and healing 130 per second."
+],
+"watcher-s-gaze": [
+"+80 damage; +8 armor; +8 health regen",
+"Active: enemies in a cone in front of you turn to stone and take 25% more physical damage for 4s. Passive: attacks lower the target's armor by 8 for 7s, and every enemy hero that dies while marked adds +2 damage (up to 35)."
+],
+"blink-dagger": [
+"",
+"Active: teleports you up to 1200 units. Blocked for 3 seconds after an enemy hero or Roshan damages you. Cooldown 15s."
+],
+"force-staff": [
+"+10 Intelligence; +175 Health",
+"Active: pushes any unit 600 units the way it faces. Cooldown 19s · Mana cost 150."
+],
+"eul-s-scepter-of-divinity": [
+"+10 Intelligence; +2.5 Mana Regeneration; +20 Movement Speed",
+"Active: lifts an enemy or yourself into a cyclone, invulnerable, for 2.5 seconds. Enemies take 50 magic damage when they land. Basic dispel · Cooldown 23s · Mana cost 175."
+],
+"bracer": [
+"+5 Strength; +2 Agility; +2 Intelligence; +0.75 Health Regeneration; +50 Health",
+""
+],
+"null-talisman": [
+"+5 Intelligence; +2 Strength; +2 Agility; +60 Mana; +1 Mana Regeneration",
+""
+],
+"wraith-band": [
+"+5 Agility; +2 Strength; +2 Intelligence; +10 Attack Speed; +1.75 Armor",
+""
+],
+"falcon-blade": [
+"+200 Health; +1.8 Mana Regeneration; +14 Damage",
+""
+],
+"solar-crest": [
+"+7 Armor; +25 Movement Speed; +200 Mana; +200 Health",
+"Active on an ally: 5 armor, 60 attack speed, 15% movement speed and a barrier against 350 physical damage. Cast on yourself, the armor, movement speed and attack speed work at 50%. Duration 7 · Cooldown 16s · Mana cost 100."
+],
+"dagon-5": [
+"+10 All Attributes; +240 Health; +450 Mana",
+"Active: a burst of 800 magic damage on one enemy. Kills illusions outright. Cooldown 15s · Mana cost 200.",
+"game"
+],
+"consecrated-wraps": [
+"+12% Magic Resistance; +5 All Attributes; +250 Health",
+"Passive: you gain a charge every 4s, up to 3, and each new charge gives 15% movement speed for 5s. Damage from a player-controlled source or Roshan spends all charges on a 5s barrier against all damage, 120 per charge (360 max)."
+],
+"crimson-guard": [
+"+250 Health; +9 Health Regeneration; +5 Armor",
+"Active: for 7 seconds, nearby allied heroes and buildings have a 100% chance to block 70 + 2% of your max health from every attack. Passive: a 60% chance to block 75 damage per attack on melee heroes, 50 on ranged. Aura: +2 armor for allied player units. Radius 1200 · Cooldown 40s · Mana cost 75."
+],
+"vladmir-s-offering": [
+"+2 Armor; +0.75 Mana Regeneration",
+"Aura: nearby allies get 20% lifesteal, 18% bonus damage, 1 mana regeneration and 1 armor. Radius 1200."
+],
+"radiance": [
+"+55 Damage; +25% Evasion",
+"Toggle: while on, enemies nearby burn for 60 magic damage per second (35 from an illusion). Radius 650."
+],
+"aether-lens": [
+"+300 Mana; +2.5 Mana Regeneration; +200 Cast Range",
+""
+],
+"soul-ring": [
+"+6 Strength; +2 Armor",
+"Active: pay 170 health for 170 extra mana that lasts 10 seconds; whatever does not fit in your mana pool is kept as a buffer and spent first. Cooldown 30s.",
+"game"
+],
+"pipe-of-insight": [
+"+14 Health Regeneration; +20% Magic Resistance",
+"Active: all nearby allies get a barrier that soaks up 425 magic damage for 8 seconds. Aura: allied units get 8% magic resistance. Radius 1200 · Cooldown 50s · Mana cost 150."
+]
+}

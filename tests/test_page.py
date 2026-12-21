@@ -25,6 +25,11 @@ HEROES = sorted(FULL.values())
 ITEMS = json.load(open(data('items', 'page_items.json'), encoding='utf-8'))   # [slug, name, kind, gold, [hero positions]]
 RECIPES = json.load(open(data('items', 'recipes.json'), encoding='utf-8'))
 SIG = open(data('desc', 'sig.txt')).read().strip()
+ITEM_SIG = open(data('items', 'item_sig.txt')).read().strip()
+OFFERS = json.load(open(data('items', 'offers.json'), encoding='utf-8'))
+UPGRADES = json.load(open(data('desc', 'upgrades.json'), encoding='utf-8'))
+FX = json.load(open(data('items', 'item_fx.json'), encoding='utf-8'))
+POOLED = '#antGrid .it, #shopGrid .it'
 
 results = []
 def check(name, ok, detail=''):
@@ -98,8 +103,8 @@ async def main():
         await pg.wait_for_timeout(900)
 
         # ---- the page loads whole
-        n = await pg.evaluate("({sv:document.querySelectorAll('#grid .sv').length, done:document.querySelectorAll('#heroes .hb').length, items:document.querySelectorAll('.it').length, imgs:[...document.images].filter(i=>i.getAttribute('src')&&(!i.complete||!i.naturalWidth)).length})")
-        check('184 souvenirs, 31 heroes, 64 items, every picture decodes', n == {'sv': 184, 'done': 31, 'items': 64, 'imgs': 0}, n)
+        n = await pg.evaluate(f"({{sv:document.querySelectorAll('#grid .sv').length, done:document.querySelectorAll('#heroes .hb').length, items:document.querySelectorAll('{POOLED}').length, offers:document.querySelectorAll('#offGrid .it').length, imgs:[...document.images].filter(i=>i.getAttribute('src')&&(!i.complete||!i.naturalWidth)).length}})")
+        check('184 souvenirs, 31 heroes, 64 items, 27 offers, every picture decodes', n == {'sv': 184, 'done': 31, 'items': 64, 'offers': 27, 'imgs': 0}, n)
 
         # ---- ranking and the ticket, against an independent calculation
         b = COLLECTIONS['b']
@@ -136,7 +141,7 @@ async def main():
             check(f'{name}: refused and nothing changed', kind == 'bad' and await saved(pg) == sorted(b), kind)
 
         # ---- shop and antiques, against data/items
-        pool = {i[1]: set(i[4]) for i in ITEMS}
+        pool = {i[1]: set(i[4]) for i in ITEMS if i[2] != 'offer'}
         slug_name = {i[0]: i[1] for i in ITEMS}
         gain = {n: set() for n in pool}              # heroes who get an item only as a part of one of their antiques
         for antique, routes in RECIPES.items():
@@ -148,19 +153,45 @@ async def main():
         bad = []
         for i, hero in enumerate(HEROES):
             await pg.evaluate("i=>document.querySelectorAll('#shopHeroes .hb')[i].click()", i)
-            bright = set(await pg.evaluate("[...document.querySelectorAll('.it:not(.dim):not(.part)')].map(e=>e.querySelector('span').textContent)"))
-            part = set(await pg.evaluate("[...document.querySelectorAll('.it.part')].map(e=>e.querySelector('span').textContent)"))
+            bright = set(await pg.evaluate(f"[...document.querySelectorAll('{POOLED}')].filter(e=>!e.matches('.dim,.part')).map(e=>e.querySelector('span').textContent)"))
+            part = set(await pg.evaluate(f"[...document.querySelectorAll('{POOLED}')].filter(e=>e.matches('.part')).map(e=>e.querySelector('span').textContent)"))
             if bright != {n for n, s in pool.items() if i in s} or part != {n for n in pool if i in gain[n]}:
                 bad.append(hero)
-        check('shop: every hero shows exactly its own items and parts', not bad, bad)
+            # every offer stays lit for every hero; the ones this hero gets as another item say so
+            swapped = set(await pg.evaluate("[...document.querySelectorAll('#offGrid .it')].filter(e=>e.matches('.swap')).map(e=>e.querySelector('span').textContent)"))
+            dimmed = await pg.evaluate("document.querySelectorAll('#offGrid .it.dim').length")
+            if dimmed or swapped != {slug_name[o] for o, by in OFFERS['swap'].items() if hero in by}:
+                bad.append(hero + ' (offers)')
+        check('shop: every hero shows exactly its own items, parts and offer swaps', not bad, bad)
         bad = []
-        names = await pg.evaluate("[...document.querySelectorAll('.it')].map(e=>e.querySelector('span').textContent)")
+        names = await pg.evaluate(f"[...document.querySelectorAll('{POOLED}')].map(e=>e.querySelector('span').textContent)")
         for k, name in enumerate(names):
-            await pg.evaluate("k=>document.querySelectorAll('.it')[k].click()", k)
+            await pg.evaluate(f"k=>document.querySelectorAll('{POOLED}')[k].click()", k)
             lit = set(await pg.evaluate("[...document.querySelectorAll('#shopHeroes .hb')].map((e,i)=>e.classList.contains('dim')?-1:i).filter(i=>i>=0)"))
             if lit != pool[name] | gain[name]:
                 bad.append(name)
         check('shop: every item lights exactly the heroes who can get it', not bad and set(names) == set(pool), bad)
+        bad = []
+        names = await pg.evaluate("[...document.querySelectorAll('#offGrid .it')].map(e=>e.querySelector('span').textContent)")
+        for k, name in enumerate(names):
+            await pg.evaluate("k=>document.querySelectorAll('#offGrid .it')[k].click()", k)
+            got = await pg.evaluate("[...document.querySelectorAll('#shopHeroes .hb')].map(e=>e.classList.contains('dim')?'dim':e.classList.contains('swap')?'swap':'lit')")
+            swap = OFFERS['swap'].get(OFFERS['items'][k], {})
+            if got != ['swap' if h in swap else 'lit' for h in HEROES]:
+                bad.append(name)
+        check('offers: every offer lights every hero, and marks the heroes who get another item', not bad and names == [slug_name[o] for o in OFFERS['items']], bad)
+
+        # ---- what each item does, and each souvenir's upgrades
+        sig = await pg.evaluate("ITEMS.map(x=>{const f=ITEM_FX[x[0]];const n=((f[0]+' '+f[1]).match(/\\d+(?:\\.\\d+)?/g)||[]).map(Number);return n.length+':'+Math.round(n.reduce((a,b)=>a+b,0)*100)/100}).join(',')")
+        check('every item text carries the same numbers as the source', sig == ITEM_SIG)
+        await pg.click('#offGrid .it', button='right')
+        card = await pg.evaluate("[!document.getElementById('sheet').hidden, document.getElementById('sheetName').textContent, document.getElementById('sheetText').textContent]")
+        first = ITEMS[[i[0] for i in ITEMS].index(OFFERS['items'][0])]
+        check('right-clicking an item opens its card', card[0] and card[1] == first[1] and FX[first[0]][1] in card[2], card)
+        rows = await pg.evaluate("SV.map((s,i)=>{cells[i].dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}));return [s[0],[...document.querySelectorAll('#sheet .ups tbody')].map(b=>[...b.rows].map(r=>[...r.cells].map(c=>c.textContent)))]})")
+        want = {k: [[[r[0]] + [r[i + 1] or '\u2014' for i in range(4) if any(x[i + 1] for g in v for x in g)] for r in g] for g in v] for k, v in UPGRADES.items()}
+        check('every souvenir card shows its upgrades, rarity by rarity', dict(rows) == want, [k for k, v in rows if want.get(k) != v][:5])
+        await pg.keyboard.press('Escape')
 
         # ---- descriptions
         sig = await pg.evaluate("SV.map(x=>{const n=((DESC[x[0]]||'').match(/\\d+(?:\\.\\d+)?/g)||[]).map(Number);return n.length+':'+Math.round(n.reduce((a,b)=>a+b,0)*100)/100}).join(',')")

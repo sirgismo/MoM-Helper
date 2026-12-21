@@ -1,0 +1,67 @@
+{
+ "discount": 20,
+ "items": [
+  "blink-dagger",
+  "force-staff",
+  "black-king-bar",
+  "eul-s-scepter-of-divinity",
+  "bracer",
+  "null-talisman",
+  "wraith-band",
+  "wind-waker",
+  "swift-blink",
+  "falcon-blade",
+  "octarine-core",
+  "solar-crest",
+  "dagon-5",
+  "arcane-blink",
+  "consecrated-wraps",
+  "overwhelming-blink",
+  "assault-cuirass",
+  "crimson-guard",
+  "vladmir-s-offering",
+  "moon-shard",
+  "radiance",
+  "boots-of-bearing",
+  "guardian-greaves",
+  "aether-lens",
+  "soul-ring",
+  "pipe-of-insight",
+  "aghanim-s-scepter"
+ ],
+ "swap": {
+  "blink-dagger": {
+   "Largo": "overwhelming-blink",
+   "Snapfire": "arcane-blink",
+   "Venomancer": "arcane-blink"
+  },
+  "force-staff": {
+   "Axe": "force-boots",
+   "Dawnbreaker": "force-boots",
+   "Kez": "force-boots",
+   "Kunkka": "force-boots",
+   "Legion Commander": "force-boots",
+   "Marci": "force-boots",
+   "Mars": "force-boots",
+   "Spirit Breaker": "force-boots",
+   "Troll Warlord": "force-boots",
+   "Ursa": "force-boots",
+   "Void Spirit": "force-boots"
+  },
+  "aether-lens": {
+   "Axe": "telescope",
+   "Dawnbreaker": "telescope",
+   "Gyrocopter": "telescope",
+   "Kez": "telescope",
+   "Kunkka": "telescope",
+   "Legion Commander": "telescope",
+   "Marci": "telescope",
+   "Mars": "telescope",
+   "Spirit Breaker": "telescope",
+   "Troll Warlord": "telescope",
+   "Ursa": "telescope",
+   "Void Spirit": "telescope",
+   "Windranger": "telescope"
+  }
+ }
+}

@@ -32,7 +32,11 @@ face=lambda fam,w,k: "@font-face { font-family: '%s'; font-weight: %d; font-styl
 assert t.count('/*__FONTS__*/')==1
 t=t.replace('/*__FONTS__*/', '\n  '.join([face('Rozha One',400,'display'),face('Barlow',400,'text400'),face('Barlow',600,'text600'),face('Barlow Condensed',600,'label600')]))
 items=json.load(open('data/items/page_items.json',encoding='utf-8')); isrc=json.load(open('data/items/item_icons.json',encoding='utf-8'))
-assert len(items)==64 and all(i[0] in isrc for i in items) and t.count('/*__ITEMS__*/[]')==1 and t.count('/*__ITEMSRC__*/{}')==1
+fx=json.load(open('data/items/item_fx.json',encoding='utf-8')); offers=json.load(open('data/items/offers.json',encoding='utf-8'))
+assert len(items)==80 and all(i[0] in isrc and i[0] in fx for i in items) and t.count('/*__ITEMS__*/[]')==1 and t.count('/*__ITEMSRC__*/{}')==1
+assert {i[0] for i in items if i[2]=='offer'} <= set(offers['items']) and set(offers['items']) <= {i[0] for i in items}
+for ph,val in (('/*__ITEMFX__*/{}',fx),('/*__OFFERS__*/{}',offers),('/*__UPGRADES__*/{}',json.load(open('data/desc/upgrades.json',encoding='utf-8')))):
+    assert t.count(ph)==1, ph; t=t.replace(ph,dump(val))
 desc=json.load(open('data/desc/desc.json',encoding='utf-8')); assert len(desc)==184 and t.count('/*__DESC__*/{}')==1
 t=t.replace('/*__DESC__*/{}',json.dumps(desc,ensure_ascii=False,separators=(',',':')))
 assert t.count('/*__RECIPES__*/{}')==1

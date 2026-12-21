@@ -333,11 +333,14 @@
   .it[aria-pressed="true"] { color: var(--ink); background: rgba(242, 184, 75, 0.12); box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px rgba(242, 184, 75, 0.18); }
   /* not in the hero's own pool, but buildable as an ingredient of one of its antiques */
   .it { position: relative; }
-  .it.part::after, .hb.pick.part::after {
+  .it.part::after, .hb.pick.part::after, .it.swap::after, .hb.pick.swap::after {
     content: "part"; position: absolute; top: 5px; right: 5px; padding: 2px 6px 1px; border-radius: 999px;
     font: 600 11px/1.2 var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: #1a1024; background: var(--gold);
   }
-  .hb.pick.part::after { top: 3px; right: 3px; }
+  /* a limited-time offer this hero gets as another item */
+  .it.swap::after, .hb.pick.swap::after { content: "swap"; }
+  .hb.pick.part::after, .hb.pick.swap::after { top: 3px; right: 3px; }
+  .sub + .hint { margin: -4px 0 12px; }
   .it.dim { opacity: 0.3; }
   .it.dim img { filter: grayscale(1); }
   /* the hero tiles here pick one hero; they do not carry the "done" look */
@@ -357,10 +360,11 @@
   #tip span { display: block; opacity: 0.82; }
   #tip span + span { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(26, 16, 36, 0.16); }
 
-  /* what one souvenir does: opens on press-and-hold (phone) or right-click */
-  .sv { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  /* what one souvenir or item does: opens on press-and-hold (phone) or right-click */
+  .sv, .it { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .sheet {
     position: fixed; z-index: 55; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); width: min(540px, calc(100vw - 24px));
+    max-height: calc(100vh - 28px); overflow-y: auto; overscroll-behavior: contain;
     transform: translateX(-50%); padding: 18px 18px 16px; border-radius: 18px;
     background: linear-gradient(180deg, #2c2140, #1f172e); border: 1px solid var(--line-2);
     box-shadow: 0 30px 60px -10px #000, 0 0 0 100vmax rgba(13, 9, 20, 0.55);
@@ -369,6 +373,16 @@
   .sheet[hidden] { display: none; }
   .sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-right: 40px; }
   .sheet-head img { width: 48px; height: 48px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+  .sheet-head img.wide { width: 66px; border-radius: 6px; }
+  .sheet .stats { font-size: 14px; color: var(--fog); }
+  /* a souvenir's upgrades: one row per stat, one column per rarity it uses */
+  .ups { width: 100%; margin: 4px 0 14px; border-collapse: collapse; font-size: 14px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .ups caption { padding-bottom: 6px; text-align: left; font: 600 12px/1 var(--label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .ups th, .ups td { padding: 5px 0 5px 12px; text-align: right; white-space: nowrap; }
+  .ups th:first-child { padding-left: 0; text-align: left; white-space: normal; font-weight: 400; color: var(--fog); }
+  .ups thead th { padding-top: 0; font: 600 12px/1 var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .ups tbody tr:first-child > * { border-top: 1px solid var(--line-2); }
+  .ups td { color: var(--ink); }
   .sheet h3 { margin: 0; font: 400 24px/1.1 var(--display); }
   .sheet p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.45; }
   .sheet .who { font-size: 14px; color: var(--fog); }
@@ -506,7 +520,7 @@
         <button type="button" class="ghost" id="clearAll">All owned</button>
       </div>
       <div class="say">
-        <p class="hint">Laid out like the game: owned first, grey after. Click an icon to switch it. Hover it, or press and hold on a phone, to read what it does.</p>
+        <p class="hint">Laid out like the game: owned first, grey after. Click an icon to switch it. Hover it, or press and hold on a phone, to read what it does and how it upgrades.</p>
         <p class="status" id="status" aria-live="polite"></p>
       </div>
       <div class="gridwrap" id="gridwrap">
@@ -568,24 +582,27 @@
         <div class="itemgrid" id="antGrid" role="group" aria-label="Antiques"></div>
         <h3 class="sub">Shop items <span id="shopN"></span></h3>
         <div class="itemgrid" id="shopGrid" role="group" aria-label="Shop items"></div>
+        <h3 class="sub">Limited-time offers <span id="offN"></span></h3>
+        <p class="hint" id="offHint"></p>
+        <div class="itemgrid" id="offGrid" role="group" aria-label="Limited-time offers"></div>
       </div>
     </div>
   </section>
 
   <footer class="notes">
     <p>Each hero has a main list of 16 souvenirs (its own exclusives plus some flex souvenirs) and an extra list of 15 to 19 flex souvenirs. How often the extra list comes up is not documented, so the chart counts the main list unless you switch it.</p>
-    <p>Shop and antique pools from dotaantiques.com, as updated on 19 Dec 2026. The antique pools match a second guide hero for hero. Vambrace is shown for every hero, as that guide has it; two other sites list it as a part with no pool. The shop item pools come from the one site.</p>
-    <p>What each souvenir does is written for this page from Dota Antiques’ data as of 19 Dec 2026, with every number checked against it. It will not follow later patches by itself. A souvenir’s name in the hero lists links to the game’s own wording.</p>
+    <p>Souvenir, shop and antique pools from dotaantiques.com, as updated on 19 Dec 2026, and checked hero by hero against the game’s own files on 20 Dec 2026. They all match except Vambrace: this page shows it for every hero, as one guide has it, while the game’s files and two other sites give it to no hero. The limited-time offers are read from the game’s own files on 20 Dec 2026.</p>
+    <p>What each souvenir and item does is written for this page from Dota Antiques’ data as of 19 Dec 2026 (Dagon and Soul Ring from the game’s own files), with every number checked against it. Souvenir upgrades are Dota Antiques’ figures, checked against the game’s files; where three of them differ, the game’s are shown. None of it will follow later patches by itself. A souvenir’s name in the hero lists links to the game’s own wording.</p>
     <p>Reading a screenshot is a best effort. If an icon comes out wrong, click it to fix it.</p>
-    <p>Unofficial fan tool, not affiliated with Valve. Dota 2 and its art belong to Valve. Pool data from dotaantiques.com, read on 19 Dec 2026.</p>
+    <p>Unofficial fan tool, not affiliated with Valve. Dota 2 and its art belong to Valve. Pool data from dotaantiques.com, read on 19 Dec 2026, and from the game’s own files, read on 20 Dec 2026.</p>
   </footer>
 </main>
 <div class="sheet" id="sheet" role="dialog" aria-labelledby="sheetName" hidden>
   <button type="button" class="x" id="sheetX" aria-label="Close">×</button>
   <div class="sheet-head"><img id="sheetPic" alt="" width="48" height="48"><h3 id="sheetName"></h3></div>
-  <p id="sheetText"></p>
+  <div id="sheetText"></div>
   <p class="who" id="sheetWho"></p>
-  <a id="sheetLink" target="_blank" rel="noopener">The game’s own wording on Dota Antiques</a>
+  <a id="sheetLink" target="_blank" rel="noopener"></a>
   <small id="sheetDate"></small>
 </div>
 <div id="tip" role="tooltip" hidden></div>
@@ -684,30 +701,79 @@ const whoGets = s => {
 const DESC = /*__DESC__*/{};            // what each souvenir does, in this page's own words
 const DESC_DATE = '19 Dec 2026';
 const sourceOf = slug => 'https://dotaantiques.com/souvenirs/' + slug;
-// the card for one souvenir: press and hold on a touch screen, or right-click
+// souvenir -> its upgrades; each upgrade is a list of [stat, common, uncommon, rare, legendary], '' where that rarity gives nothing
+const UPGRADES = /*__UPGRADES__*/{};
+const RARITY = ['Common', 'Uncommon', 'Rare', 'Legendary'];
+const rarities = ups => RARITY.map((r, i) => i).filter(i => ups.some(g => g.some(row => row[i + 1])));   // only the ones in use get a column
+function upTable(ups) {
+  const t = el('table', 'ups'), cols = rarities(ups);
+  t.createCaption().textContent = ups.length === 1 ? 'Upgrade' : ups.length + ' upgrades';
+  const head = t.createTHead().insertRow();
+  ['Stat'].concat(cols.map(i => RARITY[i])).forEach(h => { const th = el('th', null, h); th.scope = 'col'; head.append(th); });
+  ups.forEach(g => {
+    const body = t.createTBody();
+    g.forEach(row => {
+      const tr = body.insertRow(), th = el('th', null, row[0]);
+      th.scope = 'row';
+      tr.append(th, ...cols.map(i => el('td', null, row[i + 1] || '\u2014')));
+    });
+  });
+  return t;
+}
+const upLines = ups => ups.map(g => {
+  const cols = rarities([g]);
+  return 'Upgrade (' + cols.map(i => RARITY[i].toLowerCase()).join(' / ') + '): ' + g.map(row => row[0] + ' ' + cols.map(i => row[i + 1] || '\u2014').join(' / ')).join('; ');
+});
+// a long list reads better as "every hero except ..."
+const heroList = h => h.length === HEROES.length ? 'every hero'
+  : h.length >= HEROES.length - 6 ? 'every hero except ' + HEROES.map((x, i) => i).filter(i => !h.includes(i)).map(i => HEROES[i][0]).join(', ')
+  : h.map(i => HEROES[i][0]).join(', ');
+// the card for one souvenir or item: press and hold on a touch screen, or right-click
 const sheet = $('sheet');
 let held = false, holdTimer = 0;
-function openSheet(s) {
+function openCard(c) {
   hideTip();
-  $('sheetName').textContent = s[1];
-  $('sheetText').textContent = DESC[s[0]] || 'No description on file.';
-  // a long list reads better as "every hero except ..."
-  const names = h => h.length === HEROES.length ? 'every hero'
-    : h.length >= HEROES.length - 6 ? 'every hero except ' + HEROES.map((x, i) => i).filter(i => !h.includes(i)).map(i => HEROES[i][0]).join(', ')
-    : h.map(i => HEROES[i][0]).join(', ');
-  $('sheetWho').textContent = isExclusive(s) ? 'Exclusive to ' + HEROES[s[2][0]][0] + '.'
-    : [s[2].length ? 'Main list: ' + names(s[2]) + '.' : '', s[3].length ? 'Extra list: ' + names(s[3]) + '.' : ''].filter(Boolean).join(' ');
-  if (ICON_SRC[s[0]]) { $('sheetPic').src = ICON_SRC[s[0]]; $('sheetPic').hidden = false; } else $('sheetPic').hidden = true;
-  $('sheetLink').href = sourceOf(s[0]);
-  $('sheetDate').textContent = 'As of ' + DESC_DATE + '.';
+  $('sheetName').textContent = c.name;
+  const im = $('sheetPic');
+  im.hidden = !c.src;
+  if (c.src) im.src = c.src;
+  im.classList.toggle('wide', !!c.wide);
+  im.width = c.wide ? 66 : 48;
+  $('sheetText').replaceChildren(...c.body);
+  $('sheetWho').textContent = c.who;
+  $('sheetLink').hidden = !c.link;
+  if (c.link) { $('sheetLink').href = c.link; $('sheetLink').textContent = c.linkText; }
+  $('sheetDate').textContent = c.date;
   sheet.hidden = true;                    // restart the slide-in when it is already open
   void sheet.offsetWidth;
   sheet.hidden = false;
+  sheet.scrollTop = 0;
 }
+function openSheet(s) {
+  const body = [el('p', null, DESC[s[0]] || 'No description on file.')];
+  if (UPGRADES[s[0]]) body.push(upTable(UPGRADES[s[0]]));
+  openCard({
+    name: s[1], src: ICON_SRC[s[0]], body,
+    who: isExclusive(s) ? 'Exclusive to ' + HEROES[s[2][0]][0] + '.'
+      : [s[2].length ? 'Main list: ' + heroList(s[2]) + '.' : '', s[3].length ? 'Extra list: ' + heroList(s[3]) + '.' : ''].filter(Boolean).join(' '),
+    link: sourceOf(s[0]), linkText: 'The game\u2019s own wording on Dota Antiques', date: 'As of ' + DESC_DATE + '.'
+  });
+}
+// press and hold (touch) or right-click opens the card; the click that ends a hold is not the button's own action
+function cardOn(b, open) {
+  b.addEventListener('pointerdown', e => {
+    held = false;
+    clearTimeout(holdTimer);
+    if (e.pointerType !== 'mouse') holdTimer = setTimeout(() => { held = true; open(); }, 480);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => clearTimeout(holdTimer)));
+  b.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(holdTimer); held = e.pointerType !== 'mouse' && e.button !== 2 ? true : held; open(); });
+}
+const wasHeld = () => { const h = held; held = false; return h; };
 const closeSheet = () => { sheet.hidden = true; };
 $('sheetX').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !e.target.closest('.sv')) closeSheet(); });
+document.addEventListener('pointerdown', e => { if (!sheet.hidden && !sheet.contains(e.target) && !e.target.closest('.sv, .it')) closeSheet(); });
 const grid = $('grid');
 const cells = SV.map(s => {
   const b = el('button', 'sv');
@@ -727,21 +793,15 @@ const cells = SV.map(s => {
     setTimeout(() => b.classList.remove('landed'), 650);
     return now;
   };
-  b.addEventListener('pointerdown', e => {
-    held = false;
-    clearTimeout(holdTimer);
-    if (e.pointerType !== 'mouse') holdTimer = setTimeout(() => { held = true; openSheet(s); }, 480);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, () => clearTimeout(holdTimer)));
-  b.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(holdTimer); held = e.pointerType !== 'mouse' && e.button !== 2 ? true : held; openSheet(s); });
+  cardOn(b, () => openSheet(s));
   b.addEventListener('click', () => {
-    if (held) { held = false; return; }      // that press opened the card; it is not a switch
+    if (wasHeld()) return;                   // that press opened the card; it is not a switch
     hideTip();
     const now = flip();
     // the icon has just moved to the other group, so offer the way back here
     setStatus(s[1] + (now ? ' greyed out: missing.' : ' back in colour: owned.'), () => { flip(); setStatus('Undone.'); });
   });
-  b.addEventListener('pointerenter', e => showTip(e, s[1], [DESC[s[0]], whoGets(s)].filter(Boolean)));
+  b.addEventListener('pointerenter', e => showTip(e, s[1], [DESC[s[0]], ...upLines(UPGRADES[s[0]] || []), whoGets(s)].filter(Boolean)));
   b.addEventListener('pointermove', moveTip);
   b.addEventListener('pointerleave', hideTip);
   grid.append(b);
@@ -945,64 +1005,118 @@ ITEMS.forEach((it, a) => (RECIPES[it[0]] || []).forEach(route => route.forEach(i
 const viaAntique = (k, h) => partOf[k].filter(a => ITEMS[a][4].includes(h));   // antiques that bring item k to hero h
 const listOf = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const shopSay = $('shopSay');
-const nAnt = ITEMS.filter(it => it[2] === 'antique').length, nShop = ITEMS.length - nAnt;
-let pickHero = -1, pickItem = -1;        // one of the two at most
+const ITEM_FX = /*__ITEMFX__*/{};        // item -> [its bonuses, what it does in this page's own words, 'game' if read from the game's files]
+const ITEM_DATE = '19 Dec 2026', GAME_DATE = '20 Dec 2026';
+// limited-time offers: one shop slot open to any hero; for a few heroes some offers come as an upgraded item
+const OFFERS = /*__OFFERS__*/{};
+const slugAt = new Map(ITEMS.map((it, k) => [it[0], k]));
+const offerKs = OFFERS.items.map(s => slugAt.get(s));
+const swapOf = k => OFFERS.swap[ITEMS[k][0]] || {};      // hero name -> the item that hero is offered in its place
+function swapText(k) {
+  const by = new Map();
+  Object.entries(swapOf(k)).forEach(([h, to]) => by.set(to, (by.get(to) || []).concat(h)));
+  return [...by].map(([to, hs]) => listOf(hs) + (hs.length === 1 ? ' gets ' : ' get ') + ITEMS[slugAt.get(to)][1] + ' instead').join('; ');
+}
+const nAnt = ITEMS.filter(it => it[2] === 'antique').length, nShop = ITEMS.filter(it => it[2] === 'shop').length;
+let pickHero = -1, pickItem = -1, pickOffer = false;   // a hero or an item at most; pickOffer: the item was picked among the offers
 const gold = n => n.toLocaleString('en-US');
+const poolWho = it => it[4].length === HEROES.length ? 'every hero' : it[4].length + (it[4].length === 1 ? ' hero' : ' heroes');
+const offerLine = k => 'Limited-time offer for any hero, ' + OFFERS.discount + '% off' + (swapText(k) ? '; ' + swapText(k) : '') + '.';
+const itemLines = k => {
+  const it = ITEMS[k], fx = ITEM_FX[it[0]];
+  return [gold(it[3]) + ' gold', fx[0], fx[1], it[2] === 'offer' ? 'In no hero\u2019s pool' : 'In the pool of ' + poolWho(it), offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean);
+};
+function openItem(k) {
+  const it = ITEMS[k], fx = ITEM_FX[it[0]], fromGame = fx[2] === 'game';
+  openCard({
+    name: it[1], src: ITEM_SRC[it[0]], wide: true,
+    body: [fx[0] && el('p', 'stats', fx[0]), fx[1] && el('p', null, fx[1])].filter(Boolean),
+    who: [gold(it[3]) + ' gold.', it[2] === 'offer' ? 'In no hero\u2019s pool.' : 'In the pool of ' + heroList(it[4]) + '.', offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean).join(' '),
+    link: fromGame ? '' : 'https://dotaantiques.com/' + (it[2] === 'antique' ? 'antiques/' : 'items/') + it[0],
+    linkText: 'This item on Dota Antiques',
+    date: fromGame ? 'From the game\u2019s own files, read ' + GAME_DATE + '.' : 'As of ' + ITEM_DATE + '.'
+  });
+}
 const heroPicks = HEROES.map((hero, i) => {
   const b = el('button', 'hb pick');
   b.type = 'button';
   b.setAttribute('aria-label', hero[0]);
   if (HERO_SRC[hero[1]]) b.append(pic(null, HERO_SRC[hero[1]], 92, 52));
   else b.textContent = hero[0];
-  b.addEventListener('click', () => { pickHero = pickHero === i ? -1 : i; pickItem = -1; hideTip(); paintShop(); });
+  b.addEventListener('click', () => { pickHero = pickHero === i ? -1 : i; pickItem = -1; pickOffer = false; hideTip(); paintShop(); });
   b.addEventListener('pointerenter', e => showTip(e, hero[0], ['Show what this hero can get']));
   b.addEventListener('pointermove', moveTip);
   b.addEventListener('pointerleave', hideTip);
   $('shopHeroes').append(b);
   return b;
 });
-const itemPicks = ITEMS.map((it, k) => {
-  const b = el('button', 'it');
+// one button per item in its pool grid, and a second one in the offers grid for each limited-time offer
+function itemButton(k, offer) {
+  const it = ITEMS[k], b = el('button', 'it');
   b.type = 'button';
-  const who = it[4].length === HEROES.length ? 'every hero' : it[4].length + (it[4].length === 1 ? ' hero' : ' heroes');
-  b.setAttribute('aria-label', it[1] + ', ' + (it[2] === 'antique' ? 'antique' : 'shop item') + ', ' + gold(it[3]) + ' gold, ' + who);
+  b.setAttribute('aria-label', it[1] + ', ' + (offer ? 'limited-time offer' : (it[2] === 'antique' ? 'antique' : 'shop item') + ', ' + poolWho(it)) + ', ' + gold(it[3]) + ' gold');
   if (ITEM_SRC[it[0]]) b.append(pic(null, ITEM_SRC[it[0]], 66, 48));
   b.append(el('span', null, it[1]));
-  b.addEventListener('click', () => { pickItem = pickItem === k ? -1 : k; pickHero = -1; hideTip(); paintShop(); });
-  b.addEventListener('pointerenter', e => showTip(e, it[1], [gold(it[3]) + ' gold', 'In the pool of ' + who]));
+  cardOn(b, () => openItem(k));
+  b.addEventListener('click', () => {
+    if (wasHeld()) return;                   // that press opened the card
+    const again = pickItem === k && pickOffer === offer;
+    pickItem = again ? -1 : k;
+    pickOffer = !again && offer;
+    pickHero = -1;
+    hideTip();
+    paintShop();
+  });
+  b.addEventListener('pointerenter', e => showTip(e, it[1], itemLines(k)));
   b.addEventListener('pointermove', moveTip);
   b.addEventListener('pointerleave', hideTip);
-  $(it[2] === 'antique' ? 'antGrid' : 'shopGrid').append(b);
+  $(offer ? 'offGrid' : it[2] === 'antique' ? 'antGrid' : 'shopGrid').append(b);
   return b;
-});
+}
+const itemPicks = ITEMS.map((it, k) => it[2] === 'offer' ? null : itemButton(k, false));
+const offerPicks = offerKs.map(k => itemButton(k, true));
 function paintShop() {
   const sel = pickItem >= 0 ? ITEMS[pickItem] : null;
+  const swaps = sel && pickOffer ? swapOf(pickItem) : {};
   const extra = [];                       // heroes who get the picked item only as a part
   heroPicks.forEach((b, i) => {
-    const has = !sel || sel[4].includes(i);
-    const part = !has && viaAntique(pickItem, i).length > 0;
+    const swap = HEROES[i][0] in swaps;
+    const has = !sel || (pickOffer ? !swap : sel[4].includes(i));
+    const part = !has && !pickOffer && viaAntique(pickItem, i).length > 0;
     if (part) extra.push(i);
     b.setAttribute('aria-pressed', String(pickHero === i));
-    b.classList.toggle('dim', !has && !part);
+    b.classList.toggle('dim', !has && !part && !swap);
     b.classList.toggle('part', part);
+    b.classList.toggle('swap', swap);
   });
   let a = 0, sh = 0;
   const parts = [], through = [];
   itemPicks.forEach((b, k) => {
+    if (!b) return;
     const has = pickHero < 0 || ITEMS[k][4].includes(pickHero);
     const via = has || pickHero < 0 ? [] : viaAntique(k, pickHero);
     if (pickHero >= 0 && has) ITEMS[k][2] === 'antique' ? a++ : sh++;
     if (via.length) { parts.push(ITEMS[k][1]); via.forEach(x => { if (!through.includes(ITEMS[x][1])) through.push(ITEMS[x][1]); }); }
-    b.setAttribute('aria-pressed', String(pickItem === k));
+    b.setAttribute('aria-pressed', String(pickItem === k && !pickOffer));
     b.classList.toggle('dim', !has && !via.length);
     b.classList.toggle('part', via.length > 0);
+  });
+  const swapsHere = [];                   // the picked hero's offers that come as another item
+  offerPicks.forEach((b, j) => {
+    const k = offerKs[j], to = pickHero >= 0 ? swapOf(k)[HEROES[pickHero][0]] : null;
+    if (to) swapsHere.push(ITEMS[slugAt.get(to)][1] + ' in place of ' + ITEMS[k][1]);
+    b.setAttribute('aria-pressed', String(pickOffer && pickItem === k));
+    b.classList.toggle('swap', !!to);
   });
   $('antN').textContent = pickHero >= 0 ? a + ' of ' + nAnt : String(nAnt);
   $('shopN').textContent = pickHero >= 0 ? sh + ' of ' + nShop + (parts.length ? ' + ' + parts.length + ' as parts' : '') : String(nShop);
   if (pickHero >= 0) {
     shopSay.textContent = HEROES[pickHero][0] + ' can build ' + a + ' of the ' + nAnt + ' antiques and can be offered ' + sh + ' of the ' + nShop + ' shop items.' +
       (parts.length ? ' It can also build ' + listOf(parts) + ' as ' + (parts.length === 1 ? 'a part' : 'parts') + ' of ' + listOf(through) + '.' : '') +
-      ' The rest are dimmed.';
+      ' The rest are dimmed. Any of the ' + offerKs.length + ' limited-time offers can come up too' + (swapsHere.length ? ', with ' + listOf(swapsHere) : '') + '.';
+  } else if (sel && pickOffer) {
+    shopSay.textContent = sel[1] + ' (' + gold(sel[3]) + ' gold) is a limited-time offer: any hero can find it in the shop\u2019s offer slot, at ' + OFFERS.discount + '% off' +
+      (swapText(pickItem) ? ', except that ' + swapText(pickItem) : '') + '.' + (sel[2] !== 'offer' ? ' It is also in the pool of ' + poolWho(sel) + '.' : '');
   } else if (sel) {
     const pool = sel[4], what = sel[2] === 'antique' ? 'antique' : 'shop item';
     const routes = RECIPES[sel[0]];
@@ -1010,12 +1124,16 @@ function paintShop() {
       (pool.length === HEROES.length ? 'every hero\u2019s pool.'
         : 'the pool of ' + pool.length + (pool.length === 1 ? ' hero: ' : ' heroes: ') + pool.map(i => HEROES[i][0]).join(', ') + '.') +
       (extra.length ? ' ' + extra.length + ' more can build it as a part of ' + listOf(partOf[pickItem].map(x => ITEMS[x][1])) + ': ' + extra.map(i => HEROES[i][0]).join(', ') + '.' : '') +
-      (routes ? ' Built from ' + routes.map(r => r.join(' + ')).join(', or ') + '.' : '');
+      (routes ? ' Built from ' + routes.map(r => r.join(' + ')).join(', or ') + '.' : '') +
+      (offerKs.includes(pickItem) ? ' Any hero can also get it as a limited-time offer.' : '');
   } else {
-    shopSay.textContent = 'Pick a hero to see what it can build and be offered, or pick an item to see which heroes can get it.';
+    shopSay.textContent = 'Pick a hero to see what it can build and be offered, or pick an item to see which heroes can get it. Hover an item, or press and hold it, to read what it does.';
   }
 }
-$('shopCount').textContent = nAnt + ' antiques \u00b7 ' + nShop + ' shop items';
+$('shopCount').textContent = nAnt + ' antiques \u00b7 ' + nShop + ' shop items \u00b7 ' + offerKs.length + ' offers';
+$('offN').textContent = String(offerKs.length);
+$('offHint').textContent = 'Any hero can find one of these in the shop\u2019s limited-time slot, at ' + OFFERS.discount + '% off. A few heroes get an upgraded item in place of ' +
+  Object.keys(OFFERS.swap).length + ' of them, marked \u201cswap\u201d when you pick the hero.';
 paintShop();
 
 // ---------- 2. hero picker ----------
