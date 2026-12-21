@@ -20,26 +20,26 @@ for l in open('data/pools_all.txt',encoding='utf-8'):
     slug,m,f=l.rstrip('\n').split('|')
     rows.append([slug, slug2name[slug], sorted(hidx[FULL[a]] for a in m.split(',') if a), sorted(hidx[FULL[a]] for a in f.split(',') if a)])
 rows.sort(key=lambda r: r[0].replace('-','~'))      # in-game order
-src=json.load(open('data/embed_src.json'))
+src=json.load(open('data/embed_src.json',encoding='utf-8'))
 assert len(rows)==184 and set(r[0] for r in rows)==set(src['icon']) and set(h[1] for h in heroes)==set(src['hero'])
 t=open('src/template.html',encoding='utf-8').read()
 dump=lambda o: json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 for ph,val in (('/*__HEROES__*/[]',heroes),('/*__SV__*/[]',rows),('/*__ICONSRC__*/{}',{r[0]:src['icon'][r[0]] for r in rows}),('/*__HEROSRC__*/{}',src['hero'])):
     assert t.count(ph)==1, ph; t=t.replace(ph,dump(val))
 core=open('src/shot_core.js',encoding='utf-8').read().split("if (typeof module !== 'undefined')")[0].rstrip()
-fonts=json.load(open('data/fonts.json'))
+fonts=json.load(open('data/fonts.json',encoding='utf-8'))
 face=lambda fam,w,k: "@font-face { font-family: '%s'; font-weight: %d; font-style: normal; font-display: swap; src: url(%s) format('woff2'); }" % (fam,w,fonts[k])
 assert t.count('/*__FONTS__*/')==1
 t=t.replace('/*__FONTS__*/', '\n  '.join([face('Rozha One',400,'display'),face('Barlow',400,'text400'),face('Barlow',600,'text600'),face('Barlow Condensed',600,'label600')]))
-items=json.load(open('data/items/page_items.json')); isrc=json.load(open('data/items/item_icons.json'))
+items=json.load(open('data/items/page_items.json',encoding='utf-8')); isrc=json.load(open('data/items/item_icons.json',encoding='utf-8'))
 assert len(items)==64 and all(i[0] in isrc for i in items) and t.count('/*__ITEMS__*/[]')==1 and t.count('/*__ITEMSRC__*/{}')==1
-desc=json.load(open('data/desc/desc.json')); assert len(desc)==184 and t.count('/*__DESC__*/{}')==1
+desc=json.load(open('data/desc/desc.json',encoding='utf-8')); assert len(desc)==184 and t.count('/*__DESC__*/{}')==1
 t=t.replace('/*__DESC__*/{}',json.dumps(desc,ensure_ascii=False,separators=(',',':')))
 assert t.count('/*__RECIPES__*/{}')==1
-t=t.replace('/*__RECIPES__*/{}',json.dumps(json.load(open('data/items/recipes.json')),ensure_ascii=False,separators=(',',':')))
+t=t.replace('/*__RECIPES__*/{}',json.dumps(json.load(open('data/items/recipes.json',encoding='utf-8')),ensure_ascii=False,separators=(',',':')))
 t=t.replace('/*__ITEMS__*/[]',json.dumps(items,ensure_ascii=False,separators=(',',':'))).replace('/*__ITEMSRC__*/{}',json.dumps(isrc,separators=(',',':')))
 assert t.count('/*__SHOTCORE__*/')==1 and t.count('__SAMPLE__')==1
-t=t.replace('/*__SHOTCORE__*/',core).replace('__SAMPLE__',open('data/sample_uri.txt').read().strip())
-open('index.html','w',encoding='utf-8').write(t)
+t=t.replace('/*__SHOTCORE__*/',core).replace('__SAMPLE__',open('data/sample_uri.txt',encoding='utf-8').read().strip())
+open('index.html','w',encoding='utf-8',newline='\n').write(t)   # LF on every OS, so the build is byte-identical
 print('souvenirs',len(rows),'heroes',len(heroes),'| index.html KB',round(len(t.encode())/1024))
 print('first in-game order:',[r[1] for r in rows[:6]],'...',[r[1] for r in rows[-4:]])
