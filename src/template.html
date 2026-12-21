@@ -591,7 +591,7 @@
 
   <footer class="notes">
     <p>Each hero has a main list of 16 souvenirs (its own exclusives plus some flex souvenirs) and an extra list of 15 to 19 flex souvenirs. How often the extra list comes up is not documented, so the chart counts the main list unless you switch it.</p>
-    <p>Souvenir, shop and antique pools from dotaantiques.com, as updated on 19 Dec 2026, and checked hero by hero against the game’s own files on 20 Dec 2026. They all match except Vambrace: this page shows it for every hero, as one guide has it, while the game’s files and two other sites give it to no hero. The limited-time offers are read from the game’s own files on 20 Dec 2026.</p>
+    <p>Souvenir, shop and antique pools from dotaantiques.com, as updated on 19 Dec 2026, and checked hero by hero against the game’s own files on 20 Dec 2026. They all match. Vambrace is in no hero’s pool, as in the game’s files; heroes who can build Apex or Treads of Ermacor can build it as a part. The limited-time offers are read from the game’s own files on 20 Dec 2026.</p>
     <p>What each souvenir and item does is written for this page from Dota Antiques’ data as of 19 Dec 2026 (Dagon and Soul Ring from the game’s own files), with every number checked against it. Souvenir upgrades are Dota Antiques’ figures, checked against the game’s files; where three of them differ, the game’s are shown. None of it will follow later patches by itself. A souvenir’s name in the hero lists links to the game’s own wording.</p>
     <p>Reading a screenshot is a best effort. If an icon comes out wrong, click it to fix it.</p>
     <p>Unofficial fan tool, not affiliated with Valve. Dota 2 and its art belong to Valve. Pool data from dotaantiques.com, read on 19 Dec 2026, and from the game’s own files, read on 20 Dec 2026.</p>
@@ -1020,18 +1020,19 @@ function swapText(k) {
 const nAnt = ITEMS.filter(it => it[2] === 'antique').length, nShop = ITEMS.filter(it => it[2] === 'shop').length;
 let pickHero = -1, pickItem = -1, pickOffer = false;   // a hero or an item at most; pickOffer: the item was picked among the offers
 const gold = n => n.toLocaleString('en-US');
-const poolWho = it => it[4].length === HEROES.length ? 'every hero' : it[4].length + (it[4].length === 1 ? ' hero' : ' heroes');
+const poolWho = it => it[4].length === HEROES.length ? 'every hero' : !it[4].length ? 'no hero' : it[4].length + (it[4].length === 1 ? ' hero' : ' heroes');
+const poolLine = it => !it[4].length ? 'In no hero\u2019s pool' : 'In the pool of ' + poolWho(it);
 const offerLine = k => 'Limited-time offer for any hero, ' + OFFERS.discount + '% off' + (swapText(k) ? '; ' + swapText(k) : '') + '.';
 const itemLines = k => {
   const it = ITEMS[k], fx = ITEM_FX[it[0]];
-  return [gold(it[3]) + ' gold', fx[0], fx[1], it[2] === 'offer' ? 'In no hero\u2019s pool' : 'In the pool of ' + poolWho(it), offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean);
+  return [gold(it[3]) + ' gold', fx[0], fx[1], poolLine(it), offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean);
 };
 function openItem(k) {
   const it = ITEMS[k], fx = ITEM_FX[it[0]], fromGame = fx[2] === 'game';
   openCard({
     name: it[1], src: ITEM_SRC[it[0]], wide: true,
     body: [fx[0] && el('p', 'stats', fx[0]), fx[1] && el('p', null, fx[1])].filter(Boolean),
-    who: [gold(it[3]) + ' gold.', it[2] === 'offer' ? 'In no hero\u2019s pool.' : 'In the pool of ' + heroList(it[4]) + '.', offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean).join(' '),
+    who: [gold(it[3]) + ' gold.', !it[4].length ? 'In no hero\u2019s pool.' : 'In the pool of ' + heroList(it[4]) + '.', offerKs.includes(k) ? offerLine(k) : ''].filter(Boolean).join(' '),
     link: fromGame ? '' : 'https://dotaantiques.com/' + (it[2] === 'antique' ? 'antiques/' : 'items/') + it[0],
     linkText: 'This item on Dota Antiques',
     date: fromGame ? 'From the game\u2019s own files, read ' + GAME_DATE + '.' : 'As of ' + ITEM_DATE + '.'
@@ -1121,9 +1122,9 @@ function paintShop() {
     const pool = sel[4], what = sel[2] === 'antique' ? 'antique' : 'shop item';
     const routes = RECIPES[sel[0]];
     shopSay.textContent = sel[1] + ' (' + what + ', ' + gold(sel[3]) + ' gold) is in ' +
-      (pool.length === HEROES.length ? 'every hero\u2019s pool.'
+      (pool.length === HEROES.length ? 'every hero\u2019s pool.' : !pool.length ? 'no hero\u2019s pool.'
         : 'the pool of ' + pool.length + (pool.length === 1 ? ' hero: ' : ' heroes: ') + pool.map(i => HEROES[i][0]).join(', ') + '.') +
-      (extra.length ? ' ' + extra.length + ' more can build it as a part of ' + listOf(partOf[pickItem].map(x => ITEMS[x][1])) + ': ' + extra.map(i => HEROES[i][0]).join(', ') + '.' : '') +
+      (extra.length ? ' ' + extra.length + (pool.length ? ' more' : extra.length === 1 ? ' hero' : ' heroes') + ' can build it as a part of ' + listOf(partOf[pickItem].map(x => ITEMS[x][1])) + ': ' + extra.map(i => HEROES[i][0]).join(', ') + '.' : '') +
       (routes ? ' Built from ' + routes.map(r => r.join(' + ')).join(', or ') + '.' : '') +
       (offerKs.includes(pickItem) ? ' Any hero can also get it as a limited-time offer.' : '');
   } else {

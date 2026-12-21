@@ -70,7 +70,7 @@ All of it is a snapshot. The page prints the dates in its footer; keep them true
 | `data/pools_all.txt` | `slug|main heroes|extra heroes` for 184 souvenirs (hero abbreviations are in `build.py`). | dotaantiques.com, read 19 Dec 2026. Matches the site's per-hero list sizes; unions match dotacounterpick.com. |
 | `data/slug_order.txt` | `slug|display name`. | dotaantiques.com. |
 | `data/embed_src.json` | Souvenir icons (56x56 WebP) and hero portraits (92x52) as data URIs. | Captured from dotaantiques.com and the Steam CDN. Valve's art. |
-| `data/items/page_items.json` | `[slug, name, kind, gold, [hero positions]]` for 26 antiques, 38 pooled shop items and 16 items that are only limited-time offers (`kind` "offer", no pool). | dotaantiques.com, updated 19 Dec 2026. Every pool matches the game's own files (20 Dec 2026) except Vambrace. Gold for Dagon (level 5) and Soul Ring from the game's `scripts/npc/items.txt`. |
+| `data/items/page_items.json` | `[slug, name, kind, gold, [hero positions]]` for 26 antiques, 38 pooled shop items and 16 items that are only limited-time offers (`kind` "offer", no pool). | dotaantiques.com, updated 19 Dec 2026. Every pool matches the game's own files (20 Dec 2026). Gold for Dagon (level 5) and Soul Ring from the game's `scripts/npc/items.txt`. |
 | `data/items/offers.json` | Limited-time offers: `discount`, `items` (slugs, game order), `swap` (offer -> hero name -> the item that hero gets instead). | Written by `tools/game_data.py` from the game's files. |
 | `data/items/item_fx.json` | Per item `[bonuses, what it does, "game" if not from dotaantiques]`. | Bonuses as listed by dotaantiques.com; the rest **written for this project in its own words** from its text as of 19 Dec 2026, cooldowns, radii and mana costs appended as data. Dagon and Soul Ring from the game's `items.txt`. |
 | `data/items/item_sig.txt` | Per item, `count:sum` of the numbers in the source text, in `page_items.json` order. | The tests compare `item_fx.json` against it. |
@@ -86,8 +86,9 @@ All of it is a snapshot. The page prints the dates in its footer; keep them true
 Decisions baked into the data:
 
 - **The game's own files are the referee.** When a site and the game differ, the game wins.
-- **Vambrace** is listed for every hero (one guide counts it as an antique any hero can build). The
-  game's files and two sites give it to no hero. The footer says so; `tools/game_data.py` reports it.
+- **Vambrace** is in no hero's pool, as in the game's files (one guide had it for every hero; the
+  user chose the game on 20 Dec 2026). It stays listed as an antique so heroes with Apex or Treads
+  of Ermacor see it as a part.
 - **Grove Bow and Imp Claw** are in no hero's pool and are left out.
 - Only the 38 pooled shop items and the 27 limited-time offers are listed. Basic items and parts are
   not. midwaymadness.org's "mid-tier" items with hero lists are not a pool in the game's files.
